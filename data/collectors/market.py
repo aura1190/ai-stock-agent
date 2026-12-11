@@ -116,7 +116,9 @@ def fetch_quote(symbol: str, market: str) -> dict:
     are reported as unavailable, never invented.
     """
     collected_at = _now_utc()
-    yahoo_symbol = symbol if market == "US" else f"{symbol}.KS"
+    # Korean tickers are 6-digit codes; everything else is a US/global symbol.
+    # (Callers pass either "KR"/"US" or an exchange name such as "NASDAQ".)
+    yahoo_symbol = f"{symbol}.KS" if symbol.isdigit() else symbol
     try:
         import yfinance as yf
 
