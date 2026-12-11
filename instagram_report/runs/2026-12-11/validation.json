@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-11",
+  "dry_run": true,
+  "sets": {
+    "kr": {
+      "status": "VALIDATED",
+      "set_label": "한국 기준",
+      "cards": [
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/kr/card1-2026-12-11.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/kr/card2-2026-12-11.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/kr/card3-2026-12-11.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/kr/card4-2026-12-11.jpg"
+      ],
+      "data_basis": {
+        "basis_set": "kr",
+        "set_label": "한국 기준",
+        "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+        "indices": {
+          "KOSPI": "2026-12-11",
+          "KOSDAQ": "2026-12-11"
+        },
+        "macro": {
+          "USD/KRW": "2026-12-11"
+        },
+        "watchlist": {
+          "000660": "2026-12-11",
+          "005930": "2026-12-11",
+          "086520": "2026-12-11"
+        }
+      },
+      "error": null
+    },
+    "us": {
+      "status": "VALIDATED",
+      "set_label": "미국 기준",
+      "cards": [
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/us/card1-2026-12-11.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/us/card2-2026-12-11.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/us/card3-2026-12-11.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/us/card4-2026-12-11.jpg"
+      ],
+      "data_basis": {
+        "basis_set": "us",
+        "set_label": "미국 기준",
+        "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+        "indices": {
+          "S&P 500": "2026-12-10",
+          "NASDAQ": "2026-12-10",
+          "Dow Jones": "2026-12-10"
+        },
+        "macro": {
+          "VIX": "2026-12-10",
+          "US 10Y Treasury Yield": "2026-12-10"
+        },
+        "watchlist": {
+          "AMD": "2026-12-10",
+          "NVDA": "2026-12-10",
+          "MSFT": "2026-12-10"
+        }
+      },
+      "error": null
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-11",
+  "basis_set": "us",
+  "set_label": "미국 기준",
+  "variant": "b",
+  "status": "VALIDATED",
+  "dry_run": true,
+  "content_hash": "dd3613c3bd5805f3e5c8f20428bff52a75cec358d72f86fae7050b29c5268d6b",
+  "checks": [
+    "카드 1 제목 '오늘의 시장요약', 세트 라벨 없음 확인",
+    "시장 분리 확인 (미국 시장 내용만 포함, 타 시장 언급 없음)",
+    "변형 B: RSI/MACD/평균선 내용 없음 확인",
+    "관심 종목 5선 확인",
+    "카드 2: 지수 옆 1일 수치 없음 (5일 바·20일 바 모두 숫자 있음)",
+    "수치 대조 통과 (32개 값)",
+    "매수·매도 추천 / 수익 보장 문구 없음",
+    "캡션 519자, 면책 문구 포함, 세트 라벨 '미국 기준'",
+    "지수 기준일 대조 통과 (어제 미국 종가)",
+    "검증 완료"
+  ],
+  "account": "stock.sum",
+  "account_id": "17841421771447525",
+  "cards": [
+    "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/variant-b/us/card1-2026-12-11.jpg",
+    "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/variant-b/us/card2-2026-12-11.jpg",
+    "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-11/variant-b/us/card3-2026-12-11.jpg"
+  ],
+  "caption": "📊 오늘의 시장요약\n미국 기준\n\n🔵 S&P 500 7046.57 (-2.91%)\n🔵 NASDAQ 23334.34 (-3.03%)\n🔵 Dow Jones 49148.59 (-3.13%)\n🔵 VIX 26.23 · 미국 10년 금리 4.930%\n\n📌 관심 종목 5선\n▪️ AMD(AMD) $407.45 (-6.94%)\n▪️ NVIDIA(NVDA) $125.57 (-5.46%)\n▪️ Microsoft(MSFT) $441.60 (-3.56%)\n▪️ Alphabet(GOOGL) $271.98 (-3.74%)\n▪️ Johnson & Johnson(JNJ) $257.19 (-3.52%)\n\n자세한 지표와 해석은 카드 뉴스를 확인하세요.\n\n본 콘텐츠는 개인적인 정보 공유 목적으로 작성되었습니다. 유료 투자 자문이 아니며, 수익을 보장하지 않고, 실제 매매 주문을 실행하지 않습니다. 투자 결정 전 공식 공시와 원문 기사를 직접 확인하세요.\n\n#주식 #증시 #미국주식 #SP500 #나스닥 #다우존스 #투자정보 #데일리리포트 #stocksum",
+  "collected_at_utc": "2026-12-11T18:34:45.210772+00:00",
+  "data_basis": {
+    "basis_set": "us",
+    "set_label": "미국 기준",
+    "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+    "indices": {
+      "S&P 500": "2026-12-10",
+      "NASDAQ": "2026-12-10",
+      "Dow Jones": "2026-12-10"
+    },
+    "macro": {
+      "VIX": "2026-12-10",
+      "US 10Y Treasury Yield": "2026-12-10"
+    },
+    "watchlist": {
+      "AMD": "2026-12-10",
+      "NVDA": "2026-12-10",
+      "MSFT": "2026-12-10",
+      "GOOGL": "2026-12-10",
+      "JNJ": "2026-12-10"
+    }
+  }
+}

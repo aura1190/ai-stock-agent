@@ -13,3 +13,4 @@ streamlit==1.68.0
 requests==2.33.0
 beautifulsoup4==4.12.3
 lxml==6.1.0
+Pillow==13.0.0
