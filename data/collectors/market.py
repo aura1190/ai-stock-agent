@@ -1,0 +1,211 @@
+"""Market data collection.
+
+Primary sources (both keyless):
+- Korean stocks/indices: FinanceDataReader (KRX/Naver data) — primary.
+- US stocks/indices/macro: yfinance (Yahoo Finance) — primary.
+- Each source falls back to the other when it fails.
+
+Every result records: source, collected_at (UTC), data timestamp, currency,
+real-time/delayed/close status, and success. Failures are recorded, never
+filled with invented values.
+"""
+from __future__ import annotations
+
+import logging
+import time
+from datetime import datetime, timezone
+
+import pandas as pd
+
+from config.settings import MAX_RETRIES, RETRY_BACKOFF_SECONDS, YF_RATE_LIMIT_DELAY
+
+logger = logging.getLogger(__name__)
+
+
+def _now_utc() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _retry(fn, label: str):
+    last_exc = None
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001 - record and retry
+            last_exc = exc
+            logger.warning("%s attempt %d/%d failed: %s", label, attempt, MAX_RETRIES, exc)
+            time.sleep(RETRY_BACKOFF_SECONDS * attempt)
+    raise last_exc
+
+
+def _normalise(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalise an OHLCV frame to columns Open/High/Low/Close/Volume."""
+    if df is None or df.empty:
+        return pd.DataFrame()
+    df = df.copy()
+    df.columns = [str(c).strip().title() for c in df.columns]
+    rename = {"Adj Close": "Adjclose", "Adj_Close": "Adjclose"}
+    df = df.rename(columns=rename)
+    keep = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in df.columns]
+    out = df[keep].copy()
+    out.index = pd.to_datetime(out.index)
+    out = out.sort_index()
+    return out
+
+
+def fetch_kr_history(code: str, start: str) -> dict:
+    """Korean stock history via FinanceDataReader (primary) / yfinance (fallback)."""
+    collected_at = _now_utc()
+    try:
+        import FinanceDataReader as fdr
+
+        df = _retry(lambda: fdr.DataReader(code, start), f"FDR {code}")
+        df = _normalise(df)
+        if not df.empty:
+            return _ok(df, "FinanceDataReader", collected_at, "KRW", "close")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("FDR %s failed: %s", code, exc)
+    try:
+        import yfinance as yf
+
+        time.sleep(YF_RATE_LIMIT_DELAY)
+        df = _retry(
+            lambda: yf.download(f"{code}.KS", start=start, progress=False, auto_adjust=False),
+            f"yfinance {code}.KS",
+        )
+        df = _normalise(df)
+        if not df.empty:
+            return _ok(df, "yfinance", collected_at, "KRW", "close")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("yfinance %s.KS failed: %s", code, exc)
+    return _fail(code, collected_at, "FinanceDataReader+yfinance")
+
+
+def fetch_us_history(symbol: str, start: str) -> dict:
+    """US stock/index history via yfinance (primary) / FinanceDataReader (fallback)."""
+    collected_at = _now_utc()
+    try:
+        import yfinance as yf
+
+        time.sleep(YF_RATE_LIMIT_DELAY)
+        df = _retry(
+            lambda: yf.download(symbol, start=start, progress=False, auto_adjust=False),
+            f"yfinance {symbol}",
+        )
+        df = _normalise(df)
+        if not df.empty:
+            return _ok(df, "yfinance", collected_at, "USD", "close")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("yfinance %s failed: %s", symbol, exc)
+    try:
+        import FinanceDataReader as fdr
+
+        df = _retry(lambda: fdr.DataReader(symbol, start), f"FDR {symbol}")
+        df = _normalise(df)
+        if not df.empty:
+            return _ok(df, "FinanceDataReader", collected_at, "USD", "close")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("FDR %s failed: %s", symbol, exc)
+    return _fail(symbol, collected_at, "yfinance+FinanceDataReader")
+
+
+def fetch_quote(symbol: str, market: str) -> dict:
+    """Latest quote + fundamentals via yfinance Ticker.info (best effort).
+
+    KR tickers often return no info from Yahoo; those fields stay None and
+    are reported as unavailable, never invented.
+    """
+    collected_at = _now_utc()
+    yahoo_symbol = symbol if market == "US" else f"{symbol}.KS"
+    try:
+        import yfinance as yf
+
+        time.sleep(YF_RATE_LIMIT_DELAY)
+        info = _retry(lambda: yf.Ticker(yahoo_symbol).info, f"yfinance info {yahoo_symbol}")
+        if not info:
+            return _fail(symbol, collected_at, "yfinance")
+        return {
+            "symbol": symbol,
+            "success": True,
+            "source": "yfinance",
+            "collected_at": collected_at,
+            "currency": info.get("currency"),
+            "status": "delayed",
+            "current_price": info.get("currentPrice") or info.get("regularMarketPrice"),
+            "open": info.get("regularMarketOpen"),
+            "day_high": info.get("regularMarketDayHigh"),
+            "day_low": info.get("regularMarketDayLow"),
+            "volume": info.get("regularMarketVolume"),
+            "market_cap": info.get("marketCap"),
+            "trailing_pe": info.get("trailingPE"),
+            "forward_pe": info.get("forwardPE"),
+            "price_to_book": info.get("priceToBook"),
+            "trailing_eps": info.get("trailingEps"),
+            "forward_eps": info.get("forwardEps"),
+            "fifty_two_week_high": info.get("fiftyTwoWeekHigh"),
+            "fifty_two_week_low": info.get("fiftyTwoWeekLow"),
+            "dividend_yield": info.get("dividendYield"),
+            "beta": info.get("beta"),
+            "long_name": info.get("longName"),
+            "sector": info.get("sector"),
+            "industry": info.get("industry"),
+            "error": None,
+        }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("quote %s failed: %s", symbol, exc)
+        return _fail(symbol, collected_at, "yfinance", error=str(exc)[:300])
+
+
+def fetch_kr_listing() -> dict:
+    """Full KRX listing via FinanceDataReader."""
+    collected_at = _now_utc()
+    try:
+        import FinanceDataReader as fdr
+
+        df = _retry(lambda: fdr.StockListing("KRX"), "FDR KRX listing")
+        return {
+            "success": True,
+            "source": "FinanceDataReader",
+            "collected_at": collected_at,
+            "count": len(df),
+            "data": df,
+            "error": None,
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"success": False, "source": "FinanceDataReader", "collected_at": collected_at,
+                "count": 0, "data": None, "error": str(exc)[:300]}
+
+
+def _ok(df: pd.DataFrame, source: str, collected_at: str, currency: str, status: str) -> dict:
+    last = df.iloc[-1]
+    return {
+        "success": True,
+        "source": source,
+        "collected_at": collected_at,
+        "data_timestamp": str(df.index[-1]),
+        "currency": currency,
+        "status": status,
+        "rows": len(df),
+        "last_close": float(last["Close"]),
+        "last_open": float(last["Open"]),
+        "last_high": float(last["High"]),
+        "last_low": float(last["Low"]),
+        "last_volume": float(last["Volume"]),
+        "data": df,
+        "error": None,
+    }
+
+
+def _fail(symbol: str, collected_at: str, source: str, error: str = "empty result") -> dict:
+    return {
+        "symbol": symbol,
+        "success": False,
+        "source": source,
+        "collected_at": collected_at,
+        "data_timestamp": None,
+        "currency": None,
+        "status": "failed",
+        "rows": 0,
+        "data": None,
+        "error": error,
+    }

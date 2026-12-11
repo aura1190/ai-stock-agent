@@ -1,0 +1,15 @@
+# AI Stock Investment Agent — dependencies
+# Pinned versions verified 2026-12-11 (Phase A).
+# pandas-ta is NOT used: its upstream repository was deleted (2025).
+# Technical indicators are implemented in pure pandas in analysis/technical.py
+# (verifiable, no extra dependency). backtesting.py is NOT used (AGPL-3.0);
+# backtesting is implemented in analysis/backtest.py with pandas.
+yfinance==1.8.0
+finance-datareader==0.9.208
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.2.0
+streamlit==1.68.0
+requests==2.32.3
+beautifulsoup4==4.12.3
+lxml==5.3.0
