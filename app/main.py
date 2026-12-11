@@ -29,6 +29,8 @@ def main() -> int:
     sub.add_parser("screen", help="Run screening and signals")
     bt = sub.add_parser("backtest", help="Backtest a symbol")
     bt.add_argument("symbol", help="e.g. AAPL or 005930")
+    sub.add_parser("monitor", help="Check watchlist and record alerts")
+    sub.add_parser("multiagent", help="Run the 7-agent integrated report")
     args = parser.parse_args()
 
     if args.cmd == "collect":
@@ -57,6 +59,16 @@ def main() -> int:
     if args.cmd == "backtest":
         from analysis.backtest import run_backtest
         result = run_backtest(args.symbol)
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+        return 0
+    if args.cmd == "monitor":
+        from agents.monitoring import check_watchlist
+        alerts = check_watchlist()
+        print(json.dumps(alerts, ensure_ascii=False, indent=2, default=str))
+        return 0
+    if args.cmd == "multiagent":
+        from agents.multi_agent import run_multi_agent_report
+        result = run_multi_agent_report()
         print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
         return 0
     return 0
