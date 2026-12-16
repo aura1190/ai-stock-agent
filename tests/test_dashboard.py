@@ -271,6 +271,19 @@ def test_dashboard_uses_st_navigation_not_pages_autodiscovery():
     assert "st.Page(" in text
 
 
+def test_menu_url_paths_do_not_collide_with_page_filenames():
+    """url_path가 app/pages/<모듈>.py 파일명과 같으면 페이지 해시가 충돌해
+    클릭 시 render()를 호출하지 않는 그 파일이 실행돼 빈 화면이 된다.
+    (korea/us/screener/watchlist/news 메뉴가 실제로 그랬다.)"""
+    import re
+    text = (PROJECT_ROOT / "app" / "dashboard.py").read_text(encoding="utf-8")
+    url_paths = re.findall(r'\("[^"]+", "([^"]+)", \w+\.render\)', text)
+    assert len(url_paths) == 10
+    assert len(set(url_paths)) == 10
+    page_stems = {p.stem for p in (PROJECT_ROOT / "app" / "pages").glob("*.py")}
+    assert not (set(url_paths) & page_stems), set(url_paths) & page_stems
+
+
 # --- headless smoke test: streamlit serves HTTP 200 ---
 
 def test_streamlit_serves_http_200():

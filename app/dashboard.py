@@ -41,15 +41,18 @@ st.set_page_config(page_title="AI Stock Investment Agent", layout="wide")
 st.title("AI Stock Investment Agent")
 st.caption("한국·미국 주식 분석 — 투자 참고 정보이며 수익률을 보장하지 않습니다. 실제 매매 주문은 실행하지 않습니다.")
 
-# (메뉴 이름, URL 경로, 렌더 함수) — url_path는 메뉴마다 달라야 한다.
+# (메뉴 이름, URL 경로, 렌더 함수) — url_path는 메뉴마다 달라야 하고,
+# app/pages/<모듈>.py 파일명과도 달라야 한다. 같으면(예: "korea") 페이지
+# 해시가 레거시 pages/ 파일과 충돌해, 클릭 시 render()를 호출하지 않는
+# 그 파일이 실행돼 빈 화면이 된다. 그래서 korea-stocks처럼 쓴다.
 MENUS = [
-    ("시장 현황", "market", market_overview.render),
-    ("한국 주식", "korea", korea.render),
-    ("미국 주식", "us", us.render),
+    ("시장 현황", "market-overview", market_overview.render),
+    ("한국 주식", "korea-stocks", korea.render),
+    ("미국 주식", "us-stocks", us.render),
     ("종목 분석", "stock-analysis", stock_analysis.render),
-    ("종목 스크리너", "screener", screener.render),
-    ("관심 종목", "watchlist", watchlist.render),
-    ("뉴스 분석", "news", news.render),
+    ("종목 스크리너", "stock-screener", screener.render),
+    ("관심 종목", "watch-list", watchlist.render),
+    ("뉴스 분석", "news-analysis", news.render),
     ("AI 인사이트", "ai-insights", ai_insights.render),
     ("일일 보고서", "daily-reports", daily_reports.render),
     ("시스템 상태", "system-status", system_status.render),
