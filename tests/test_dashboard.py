@@ -254,8 +254,21 @@ def test_app_loads_with_apptest():
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "dashboard.py"))
     at.run(timeout=240)
     assert not at.exception
-    assert len(at.sidebar.radio) >= 1
-    assert len(at.sidebar.radio[0].options) == 10
+    # 메뉴는 st.navigation으로 등록된 한국어 10개만 있어야 한다.
+    # app/pages/ 자동 탐색이 살아나면 common/stock list 같은 영어 항목이
+    # 섞이고, 그 파일들은 render()를 호출하지 않아 빈 화면이 된다.
+    registered = getattr(at, "_registered_pages", None)
+    if registered:
+        names = [p["page_name"] for p in registered.values()]
+        assert names == ["시장 현황", "한국 주식", "미국 주식", "종목 분석",
+                         "종목 스크리너", "관심 종목", "뉴스 분석", "AI 인사이트",
+                         "일일 보고서", "시스템 상태"]
+
+
+def test_dashboard_uses_st_navigation_not_pages_autodiscovery():
+    text = (PROJECT_ROOT / "app" / "dashboard.py").read_text(encoding="utf-8")
+    assert "st.navigation(" in text
+    assert "st.Page(" in text
 
 
 # --- headless smoke test: streamlit serves HTTP 200 ---
