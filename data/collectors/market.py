@@ -113,7 +113,9 @@ def fetch_quote(symbol: str, market: str) -> dict:
     """Latest quote + fundamentals via yfinance Ticker.info (best effort).
 
     KR tickers often return no info from Yahoo; those fields stay None and
-    are reported as unavailable, never invented.
+    are reported as unavailable, never invented. When DART_API_KEY is set,
+    missing KR PER/PBR/EPS are filled from DART annual reports instead
+    (see data/collectors/dart.py); without a key that step is a no-op.
     """
     collected_at = _now_utc()
     # Korean tickers are 6-digit codes; everything else is a US/global symbol.
@@ -125,8 +127,9 @@ def fetch_quote(symbol: str, market: str) -> dict:
         time.sleep(YF_RATE_LIMIT_DELAY)
         info = _retry(lambda: yf.Ticker(yahoo_symbol).info, f"yfinance info {yahoo_symbol}")
         if not info:
-            return _fail(symbol, collected_at, "yfinance")
-        return {
+            return _dart_only_quote(symbol, collected_at) or \
+                _fail(symbol, collected_at, "yfinance")
+        quote = {
             "symbol": symbol,
             "success": True,
             "source": "yfinance",
@@ -153,9 +156,50 @@ def fetch_quote(symbol: str, market: str) -> dict:
             "industry": info.get("industry"),
             "error": None,
         }
+        if symbol.isdigit():
+            from data.collectors.dart import enrich_kr_quote
+            quote = enrich_kr_quote(quote)
+        return quote
     except Exception as exc:  # noqa: BLE001
         logger.warning("quote %s failed: %s", symbol, exc)
-        return _fail(symbol, collected_at, "yfinance", error=str(exc)[:300])
+        return _dart_only_quote(symbol, collected_at) or \
+            _fail(symbol, collected_at, "yfinance", error=str(exc)[:300])
+
+
+def _dart_only_quote(symbol: str, collected_at: str) -> dict | None:
+    """KR fundamentals-only quote from DART when Yahoo has nothing.
+
+    Returns None (caller keeps the original failure) when DART is not
+    configured or has no data. Price-derived fields stay None without a
+    price; EPS and the underlying financials are still reported.
+    """
+    if not symbol.isdigit():
+        return None
+    try:
+        from data.collectors.dart import dart_api_key, fetch_dart_fundamentals
+        if not dart_api_key():
+            return None
+        dart = fetch_dart_fundamentals(symbol)
+    except Exception:  # noqa: BLE001 - DART must never break quote collection
+        logger.exception("DART fallback failed for %s", symbol)
+        return None
+    if not dart.get("success"):
+        return None
+    return {
+        "symbol": symbol, "success": True, "source": "DART Open API",
+        "collected_at": collected_at, "currency": "KRW",
+        "status": "annual_report", "current_price": None,
+        "market_cap": None,
+        "trailing_pe": dart.get("trailing_pe"),
+        "forward_pe": None,
+        "price_to_book": dart.get("price_to_book"),
+        "trailing_eps": dart.get("trailing_eps"),
+        "forward_eps": None,
+        "fifty_two_week_high": None, "fifty_two_week_low": None,
+        "dividend_yield": None, "beta": None,
+        "fundamentals_source": "DART Open API (연간 사업보고서)",
+        "dart": dart, "error": None,
+    }
 
 
 def fetch_kr_listing() -> dict:

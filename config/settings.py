@@ -9,6 +9,36 @@ import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_dotenv(path: Path | None = None) -> None:
+    """Load KEY=VALUE lines from the project .env into os.environ.
+
+    Stdlib-only (no python-dotenv dependency). Existing environment
+    variables win (e.g. GitHub Actions secrets are never overridden),
+    comments/blank lines are ignored, and surrounding quotes are stripped.
+    Values are never logged.
+    """
+    env_path = Path(path) if path is not None else PROJECT_ROOT / ".env"
+    try:
+        lines = env_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return  # no .env is a normal, supported state
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+load_dotenv()
+
 DATA_DIR = Path(os.environ.get("DATA_DIR", PROJECT_ROOT / "data"))
 DB_PATH = DATA_DIR / "stock_agent.db"
 CACHE_DIR = DATA_DIR / "cache"

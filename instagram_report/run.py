@@ -28,6 +28,11 @@ Both variants have no gold underline bar under the card 1 headline.
 --dry-run (default): collect -> render -> validate -> write cards + logs, no post.
 --post: same, then duplicate-check (per set) and publish via instagram-cli, then verify.
 INSTAGRAM_DRY_RUN=1 also forces dry-run.
+--reel: also render a short vertical reel video (1080x1920, 30fps,
+<60s) + JPEG cover from the same collected data, validate it, and
+(with --post) publish it as a reel with the same caption; reels are
+recorded in posted_log.json with kind="reel" so a posted carousel
+never blocks its reel (and vice versa).
 --data reuses one collected snapshot JSON (single-set runs only);
 --data-kr / --data-us reuse one snapshot per set with --set all.
 """
@@ -48,9 +53,13 @@ from instagram_report.caption import build_caption  # noqa: E402
 from instagram_report.cards import render_all  # noqa: E402
 from instagram_report.collect import (  # noqa: E402
     BASES, SET_LABELS, USCloseNotAvailableError, collect_daily, save_snapshot)
-from instagram_report.dedup import already_posted, content_hash, record_post  # noqa: E402
-from instagram_report.publish import extract_post_url, publish_carousel, verify_posted  # noqa: E402
-from instagram_report.validate import ValidationError, validate  # noqa: E402
+from instagram_report.dedup import (already_posted, already_posted_basis,
+                                    content_hash, record_post)  # noqa: E402
+from instagram_report.publish import (  # noqa: E402
+    extract_post_url, publish_carousel, publish_reel, verify_posted)
+from instagram_report.reels import render_reel  # noqa: E402
+from instagram_report.validate import (  # noqa: E402
+    ValidationError, validate, validate_reel)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -58,6 +67,7 @@ logger = logging.getLogger(__name__)
 BASE = Path(__file__).resolve().parent
 CARDS_DIR = BASE / "cards"
 RUNS_DIR = BASE / "runs"
+REELS_DIR = BASE / "reels"
 
 
 def _load_snapshot(path: str) -> dict:
@@ -65,11 +75,14 @@ def _load_snapshot(path: str) -> dict:
 
 
 def _run_one_set(date_str: str, basis: str, dry_run: bool, post: bool,
-                 data_path: str | None, variant: str = "a") -> dict:
+                 data_path: str | None, variant: str = "a",
+                 reel: bool = False) -> dict:
     """Collect, render, validate (and optionally post) one set.
 
-    Returns the per-set log dict. Raises SystemExit-style via return
-    status in the dict; never raises for a US-close-not-ready situation.
+    With ``reel`` also renders + validates the reel video (and, when
+    posting, publishes it as a reel with the same caption after the
+    carousel). Returns the per-set log dict. Raises SystemExit-style via
+    return status in the dict; never raises for a US-close-not-ready situation.
     """
     label = SET_LABELS[basis]
     out_dir = CARDS_DIR / date_str / f"variant-{variant}" / basis
@@ -117,6 +130,8 @@ def _run_one_set(date_str: str, basis: str, dry_run: bool, post: bool,
         logger.error("VALIDATION FAILED [%s]: %s — post aborted", label, exc)
         return log
     digest = content_hash(caption, paths)
+    _basis_dates = [d for d in ((data.get("data_basis") or {}).get("indices") or {}).values() if d]
+    basis_date = max(_basis_dates) if _basis_dates else None
     log = {"date": date_str, "basis_set": basis, "set_label": label,
            "variant": variant,
            "status": "VALIDATED", "dry_run": dry_run,
@@ -129,34 +144,98 @@ def _run_one_set(date_str: str, basis: str, dry_run: bool, post: bool,
         json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("validation passed [%s]: %s", label, checks)
 
+    # --- Reel (same collected data, same caption) -------------------
+    reel_log: dict = {}
+    if reel:
+        reel_dir = REELS_DIR / date_str / f"variant-{variant}" / basis
+        try:
+            video_path, cover_path, slide_lines, meta = render_reel(data, reel_dir)
+            reel_checks = validate_reel(data, slide_lines, caption, basis=basis)
+        except (RuntimeError, ValidationError) as exc:
+            reel_log = {"status": "FAILED", "error": str(exc),
+                        "date": date_str, "basis_set": basis,
+                        "variant": variant}
+            (runs_dir / "reel-validation.json").write_text(
+                json.dumps(reel_log, ensure_ascii=False, indent=2), encoding="utf-8")
+            log["reel"] = reel_log
+            (runs_dir / "validation.json").write_text(
+                json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
+            logger.error("REEL FAILED [%s]: %s — reel aborted", label, exc)
+            return log
+        reel_caption = caption + "\n\n🎵 Music: Carefree by Kevin MacLeod (CC BY 4.0)"
+        reel_digest = content_hash(reel_caption, [video_path])
+        reel_log = {"date": date_str, "basis_set": basis, "set_label": label,
+                    "variant": variant, "status": "VALIDATED", "dry_run": dry_run,
+                    "content_hash": reel_digest, "checks": reel_checks,
+                    "video": str(video_path), "cover": str(cover_path),
+                    "meta": meta, "caption": reel_caption,
+                    "collected_at_utc": data.get("collected_at_utc"),
+                    "data_basis": data.get("data_basis")}
+        (runs_dir / "reel-validation.json").write_text(
+            json.dumps(reel_log, ensure_ascii=False, indent=2), encoding="utf-8")
+        log["reel"] = reel_log
+        logger.info("reel validation passed [%s]: %s", label, reel_checks)
+
     if dry_run:
         logger.info("dry-run [%s]: cards written to %s (no post)", label, out_dir)
         return log
 
-    if already_posted(date_str, digest, set_name=basis):
+    if (already_posted(date_str, digest, set_name=basis, kind="carousel")
+            or already_posted_basis(basis_date, set_name=basis, kind="carousel")):
         log["status"] = "DUPLICATE"
-        (runs_dir / "validation.json").write_text(
-            json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
         logger.error("duplicate: %s %s with this content hash was already posted",
                      date_str, label)
-        return log
-    result = publish_carousel(paths, caption)
-    post_url = extract_post_url(result)
-    logger.info("publish result [%s]: %s", label, json.dumps(result, ensure_ascii=False)[:1000])
-    verification = verify_posted()
-    posts = verification.get("posts") or []
-    verified_url = None
-    if posts:
-        first = posts[0] if isinstance(posts[0], dict) else {}
-        verified_url = first.get("permalink") or first.get("url") or first.get("link")
-    final_url = verified_url or post_url
-    record_post(date_str, digest, caption, final_url, paths, set_name=basis)
-    log.update({"status": "POSTED", "post_url": final_url,
-                "publish_result": result, "verified_posts_count": verification.get("count")})
+    else:
+        result = publish_carousel(paths, caption)
+        post_url = extract_post_url(result)
+        logger.info("publish result [%s]: %s", label, json.dumps(result, ensure_ascii=False)[:1000])
+        verification = verify_posted()
+        posts = verification.get("posts") or []
+        verified_url = None
+        if posts:
+            first = posts[0] if isinstance(posts[0], dict) else {}
+            verified_url = first.get("permalink") or first.get("url") or first.get("link")
+        final_url = verified_url or post_url
+        record_post(date_str, digest, caption, final_url, paths, set_name=basis,
+                    kind="carousel", basis_date=basis_date)
+        log.update({"status": "POSTED", "post_url": final_url,
+                    "publish_result": result, "verified_posts_count": verification.get("count")})
+        print(f"POSTED [{label}]: {final_url or '(URL not returned — see validation.json)'}")
+        print(f"CAPTION [{label}]:\n{caption}")
+
+    # --- Reel post (after the carousel) ------------------------------
+    if reel and reel_log.get("status") == "VALIDATED":
+        if (already_posted(date_str, reel_log["content_hash"], set_name=basis,
+                           kind="reel")
+                or already_posted_basis(basis_date, set_name=basis, kind="reel")):
+            reel_log["status"] = "DUPLICATE"
+            logger.error("duplicate reel: %s %s already posted", date_str, label)
+        else:
+            reel_result = publish_reel(Path(reel_log["video"]), Path(reel_log["cover"]),
+                                       reel_log["caption"])
+            reel_url = extract_post_url(reel_result)
+            logger.info("reel publish result [%s]: %s", label,
+                        json.dumps(reel_result, ensure_ascii=False)[:1000])
+            verification = verify_posted()
+            posts = verification.get("posts") or []
+            verified_url = None
+            if posts:
+                first = posts[0] if isinstance(posts[0], dict) else {}
+                verified_url = first.get("permalink") or first.get("url") or first.get("link")
+            final_reel_url = verified_url or reel_url
+            record_post(date_str, reel_log["content_hash"], reel_log["caption"], final_reel_url,
+                        [Path(reel_log["video"])], set_name=basis, kind="reel",
+                        basis_date=basis_date)
+            reel_log.update({"status": "POSTED", "post_url": final_reel_url,
+                             "publish_result": reel_result,
+                             "verified_posts_count": verification.get("count")})
+            print(f"POSTED REEL [{label}]: {final_reel_url or '(URL not returned — see reel-validation.json)'}")
+        (runs_dir / "reel-validation.json").write_text(
+            json.dumps(reel_log, ensure_ascii=False, indent=2), encoding="utf-8")
+        log["reel"] = reel_log
+
     (runs_dir / "validation.json").write_text(
         json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"POSTED [{label}]: {final_url or '(URL not returned — see validation.json)'}")
-    print(f"CAPTION [{label}]:\n{caption}")
     return log
 
 
@@ -172,6 +251,9 @@ def main() -> int:
                          "(default: a)")
     ap.add_argument("--post", action="store_true", help="publish for real via instagram-cli")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--reel", action="store_true",
+                    help="also render (and with --post, publish) the vertical "
+                         "reel video for each set, with the same caption")
     ap.add_argument("--data", help="reuse a collected snapshot JSON (single-set runs only)")
     ap.add_argument("--data-kr", help="reuse a collected snapshot JSON for the KR set")
     ap.add_argument("--data-us", help="reuse a collected snapshot JSON for the US set")
@@ -195,19 +277,26 @@ def main() -> int:
     logs: dict[str, dict] = {}
     for basis in bases:
         logs[basis] = _run_one_set(args.date, basis, dry_run, args.post,
-                                   data_paths.get(basis), variant=args.variant)
+                                   data_paths.get(basis), variant=args.variant,
+                                   reel=args.reel)
 
     summary = {"date": args.date, "dry_run": dry_run, "variant": args.variant,
+               "reel": args.reel,
                "sets": {b: {"status": logs[b]["status"],
                             "set_label": SET_LABELS[b],
                             "cards": logs[b].get("cards"),
+                            "reel": (logs[b].get("reel") or {}).get("status"),
+                            "reel_video": (logs[b].get("reel") or {}).get("video"),
                             "data_basis": logs[b].get("data_basis"),
                             "error": logs[b].get("error")}
                         for b in bases}}
     (runs_dir / "validation.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    failed = [b for b in bases if logs[b]["status"] not in ("VALIDATED", "POSTED")]
+    failed = [b for b in bases
+              if logs[b]["status"] not in ("VALIDATED", "POSTED", "DUPLICATE")
+              or (args.reel and (logs[b].get("reel") or {}).get("status")
+                  not in ("VALIDATED", "POSTED", "DUPLICATE"))]
     for basis in bases:
         log = logs[basis]
         if log["status"] in ("VALIDATED", "POSTED"):
@@ -216,6 +305,10 @@ def main() -> int:
                   f"hash: {(log.get('content_hash') or '')[:12]}")
         else:
             print(f"{log['status']} [{SET_LABELS[basis]}]: {log.get('error')}")
+        if args.reel:
+            rlog = log.get("reel") or {}
+            print(f"REEL {rlog.get('status')} [{SET_LABELS[basis]}] — "
+                  f"{rlog.get('video') or rlog.get('error') or ''}")
     if failed:
         return 2
     return 0

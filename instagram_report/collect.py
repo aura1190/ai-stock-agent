@@ -260,6 +260,13 @@ def collect_daily(date_str: str, basis: str = "kr") -> dict:
         raise ValueError(f"unknown basis {basis!r}; expected one of {BASES}")
     rules = BASIS_RULES[basis]
     strict_before = rules["strict_before"]
+    if basis == "us" and us_close_available(date_str):
+        # The scheduled US run happens after the close (16:30 ET), so the
+        # report date's own close is the basis. Before the close (or for a
+        # future report date) the previous session is used, never an
+        # intraday bar. Without this, Monday's run re-collects Friday's
+        # close that was already posted on Friday evening.
+        strict_before = False
     collected_at = datetime.now(timezone.utc).isoformat()
     is_kr = basis == "kr"
 

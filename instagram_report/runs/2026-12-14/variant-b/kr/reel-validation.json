@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-14",
+  "basis_set": "kr",
+  "set_label": "한국 기준",
+  "variant": "b",
+  "status": "VALIDATED",
+  "dry_run": false,
+  "content_hash": "ebd2877c8253216d78c7b9db67d6483add544c037a4af11aecc6805c7167d67e",
+  "checks": [
+    "릴스 제목 '오늘의 국장 요약' + 기준일 확인",
+    "릴스 시장 분리 확인 (한국 시장 내용만 포함)",
+    "릴스: RSI/MACD/평균선 내용 없음 확인",
+    "릴스 관심 종목 5선 확인",
+    "릴스 수치 대조 통과 (14개 값)",
+    "릴스 매수·매도 추천 / 수익 보장 문구 없음",
+    "캡션 350자, 보고서식 제목·날짜·해시태그 확인",
+    "릴스 지수 기준일 대조 통과 (한국 종가)",
+    "릴스 검증 완료"
+  ],
+  "video": "/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-14/variant-b/kr/reel-2026-12-14-kr.mp4",
+  "cover": "/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-14/variant-b/kr/cover-2026-12-14-kr.jpg",
+  "meta": {
+    "duration": 10.066667,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "has_audio": true,
+    "audio_codec": "aac",
+    "slides": 5,
+    "expected_duration": 10.0,
+    "basis_set": "kr",
+    "date": "2026-12-14",
+    "bgm": "Carefree — Kevin MacLeod (CC BY 4.0)"
+  },
+  "caption": "📝 오늘의 국장 요약 | 26.12.14 (월)\n📈 코스피 5,131.24(+1.32%), 📈 코스닥 734.17(+3.71%)\n🔺 양 지수 큰 폭 상승\n⭐ 관심 종목 5선\n📈 LG화학 260,000원(+3.79%)\n📈 카카오 31,900원(+3.91%)\n📈 에코프로비엠 98,300원(+3.26%)\n📉 삼성전자 175,200원(-2.40%)\n📈 LG에너지솔루션 343,000원(+2.39%)\n📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습\n💬 오늘 가장 눈에 띈 종목은 무엇인가요?\n🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요\n\n#오늘의국장 #국장 #코스피 #코스닥 #주식 #주식시황 #장마감시황 #주도주 #특징주\n\n🎵 Music: Carefree by Kevin MacLeod (CC BY 4.0)",
+  "collected_at_utc": "2026-12-14T15:26:42.919727+00:00",
+  "data_basis": {
+    "basis_set": "kr",
+    "set_label": "한국 기준",
+    "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+    "indices": {
+      "KOSPI": "2026-12-14",
+      "KOSDAQ": "2026-12-14"
+    },
+    "macro": {
+      "USD/KRW": "2026-12-14"
+    },
+    "watchlist": {
+      "051910": "2026-12-14",
+      "035720": "2026-12-14",
+      "247540": "2026-12-14",
+      "005930": "2026-12-14",
+      "373220": "2026-12-14"
+    }
+  }
+}

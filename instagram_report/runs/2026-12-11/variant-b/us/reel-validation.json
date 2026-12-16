@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-11",
+  "basis_set": "us",
+  "set_label": "미국 기준",
+  "variant": "b",
+  "status": "VALIDATED",
+  "dry_run": true,
+  "content_hash": "ee7f3039da558cef42b5e141bdb39b05ccff49c16027d91fd823db01769009a9",
+  "checks": [
+    "릴스 제목 '오늘의 미장 요약' + 기준일 확인",
+    "릴스 시장 분리 확인 (미국 시장 내용만 포함)",
+    "릴스: RSI/MACD/평균선 내용 없음 확인",
+    "릴스 관심 종목 5선 확인",
+    "릴스 수치 대조 통과 (16개 값)",
+    "릴스 매수·매도 추천 / 수익 보장 문구 없음",
+    "캡션 392자, 보고서식 제목·날짜·해시태그 확인",
+    "릴스 지수 기준일 대조 통과 (어제 미국 종가)",
+    "릴스 검증 완료"
+  ],
+  "video": "/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-11/variant-b/us/reel-2026-12-11-us.mp4",
+  "cover": "/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-11/variant-b/us/cover-2026-12-11-us.jpg",
+  "meta": {
+    "duration": 10.066667,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "has_audio": true,
+    "audio_codec": "aac",
+    "slides": 6,
+    "expected_duration": 10.0,
+    "basis_set": "us",
+    "date": "2026-12-11",
+    "bgm": "Carefree — Kevin MacLeod (CC BY 4.0)"
+  },
+  "caption": "📝 오늘의 미장 요약 | 26.12.10 (목)\n📉 S&P 500 7,046.57(-2.91%), 📉 나스닥 23,334.34(-3.03%), 📉 다우 49,148.59(-3.13%)\n🔻 3대 지수 큰 폭 하락\n⭐ 관심 종목 5선\n📉 AMD $407.45(-6.94%)\n📉 NVIDIA $125.57(-5.46%)\n📉 Microsoft $441.60(-3.56%)\n📉 Alphabet $271.98(-3.74%)\n📉 Johnson & Johnson $257.19(-3.52%)\n📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습\n💬 오늘 가장 눈에 띈 종목은 무엇인가요?\n🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요\n\n#오늘의미장 #미장 #나스닥 #주식 #주식시황 #장마감시황 #주도주 #특징주\n\n🎵 Music: Carefree by Kevin MacLeod (CC BY 4.0)",
+  "collected_at_utc": "2026-12-11T22:27:51.924374+00:00",
+  "data_basis": {
+    "basis_set": "us",
+    "set_label": "미국 기준",
+    "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+    "indices": {
+      "S&P 500": "2026-12-10",
+      "NASDAQ": "2026-12-10",
+      "Dow Jones": "2026-12-10"
+    },
+    "macro": {
+      "VIX": "2026-12-10",
+      "US 10Y Treasury Yield": "2026-12-10"
+    },
+    "watchlist": {
+      "AMD": "2026-12-10",
+      "NVDA": "2026-12-10",
+      "MSFT": "2026-12-10",
+      "GOOGL": "2026-12-10",
+      "JNJ": "2026-12-10"
+    }
+  }
+}

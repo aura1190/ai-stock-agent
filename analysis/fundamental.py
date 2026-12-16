@@ -85,18 +85,40 @@ def analyse_stock(symbol: str, market: str, name: str, peers: list[str] | None =
     return result
 
 
+EMPTY_VALUE = "비어 있음"
+
+
+def _fmt_eps(eps) -> str:
+    return f"{eps:,.0f}" if float(eps).is_integer() else f"{eps:,.2f}"
+
+
+def valuation_metrics(analysis: dict) -> list[tuple[str, str]]:
+    """PER/PBR/EPS display rows for the 재무 요약 area.
+
+    Always returns all three indicators so the dashboard shows the cells
+    even when a value is missing; a missing value reads 비어 있음 instead
+    of the cell silently disappearing. Values come from
+    ``analysis["valuation"]`` (yfinance, with KR PER/PBR/EPS filled from
+    DART annual reports when DART_API_KEY is set — see
+    data/collectors/market.py), so a DART key fills these cells without
+    any display change.
+    """
+    v = analysis.get("valuation") or {}
+    per = v.get("trailing_pe")
+    pbr = v.get("price_to_book")
+    eps = v.get("trailing_eps")
+    return [
+        ("PER", f"{per:.1f}배" if per is not None else EMPTY_VALUE),
+        ("PBR", f"{pbr:.2f}배" if pbr is not None else EMPTY_VALUE),
+        ("EPS", _fmt_eps(eps) if eps is not None else EMPTY_VALUE),
+    ]
+
+
 def summarise_valuation(analysis: dict) -> str:
     """One-paragraph, evidence-based valuation summary."""
     v = analysis.get("valuation", {})
     parts = [f"{analysis.get('name')}({analysis.get('symbol')}) 재무 요약:"]
-    if v.get("trailing_pe"):
-        parts.append(f"PER {v['trailing_pe']:.1f}배")
-    if v.get("price_to_book"):
-        parts.append(f"PBR {v['price_to_book']:.2f}배")
-    if v.get("trailing_eps"):
-        parts.append(f"EPS {v['trailing_eps']}")
+    parts += [f"{label} {value}" for label, value in valuation_metrics(analysis)]
     if v.get("market_cap"):
         parts.append(f"시가총액 {v['market_cap']:,}")
-    if len(parts) == 1:
-        return "재무정보를 가져오지 못해 요약할 수 없습니다. 데이터 출처 접근 실패를 확인하세요."
     return ", ".join(parts) + "."

@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-16",
+  "basis_set": "kr",
+  "set_label": "한국 기준",
+  "variant": "b",
+  "status": "DUPLICATE",
+  "dry_run": false,
+  "content_hash": "2371349c7766f9e946c869c7661c0c112e7ea74968d8e3b24ab76e8b94b38956",
+  "checks": [
+    "카드 1 제목 '오늘의 시장요약', 세트 라벨 없음 확인",
+    "시장 분리 확인 (한국 시장 내용만 포함, 타 시장 언급 없음)",
+    "변형 B: RSI/MACD/평균선 내용 없음 확인",
+    "관심 종목 5선 확인",
+    "카드 2: 지수 옆 1일 수치 없음 (5일 바·20일 바 모두 숫자 있음)",
+    "수치 대조 통과 (28개 값)",
+    "매수·매도 추천 / 수익 보장 문구 없음",
+    "캡션 345자, 보고서식 제목·날짜·해시태그 확인",
+    "지수 기준일 대조 통과 (한국 종가)",
+    "검증 완료"
+  ],
+  "account": "stock.sum",
+  "account_id": "17841421771447525",
+  "cards": [
+    "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-16/variant-b/kr/card1-2026-12-16.jpg",
+    "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-16/variant-b/kr/card2-2026-12-16.jpg",
+    "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-16/variant-b/kr/card3-2026-12-16.jpg"
+  ],
+  "caption": "📝 오늘의 국장 요약 | 26.12.16 (수)\n📈 코스피 5,039.69(+0.59%), 📉 코스닥 732.52(-1.08%)\n🔻🔺 양 지수 혼조\n⭐ 관심 종목 5선\n📉 카카오 29,700원(-6.16%)\n📉 NAVER 148,900원(-4.37%)\n📈 LG화학 267,000원(+4.50%)\n📈 LG에너지솔루션 357,500원(+3.17%)\n📉 HLB 27,050원(-2.17%)\n📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습\n💬 오늘 가장 눈에 띈 종목은 무엇인가요?\n🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요\n\n#오늘의국장 #국장 #코스피 #코스닥 #주식 #주식시황 #장마감시황 #주도주 #특징주",
+  "collected_at_utc": "2026-12-16T12:55:20.766961+00:00",
+  "data_basis": {
+    "basis_set": "kr",
+    "set_label": "한국 기준",
+    "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+    "indices": {
+      "KOSPI": "2026-12-16",
+      "KOSDAQ": "2026-12-16"
+    },
+    "macro": {
+      "USD/KRW": "2026-12-16"
+    },
+    "watchlist": {
+      "035720": "2026-12-16",
+      "035420": "2026-12-16",
+      "051910": "2026-12-16",
+      "373220": "2026-12-16",
+      "028300": "2026-12-16"
+    }
+  },
+  "reel": {
+    "date": "2026-12-16",
+    "basis_set": "kr",
+    "set_label": "한국 기준",
+    "variant": "b",
+    "status": "POSTED",
+    "dry_run": false,
+    "content_hash": "e86cb7b4eb0f1fa9e8e110851d4f9b467f81edf50578b8c11501118d8589793f",
+    "checks": [
+      "릴스 제목 '오늘의 국장 요약' + 기준일 확인",
+      "릴스 시장 분리 확인 (한국 시장 내용만 포함)",
+      "릴스: RSI/MACD/평균선 내용 없음 확인",
+      "릴스 관심 종목 5선 확인",
+      "릴스 수치 대조 통과 (14개 값)",
+      "릴스 매수·매도 추천 / 수익 보장 문구 없음",
+      "캡션 345자, 보고서식 제목·날짜·해시태그 확인",
+      "릴스 지수 기준일 대조 통과 (한국 종가)",
+      "릴스 검증 완료"
+    ],
+    "video": "/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-16/variant-b/kr/reel-2026-12-16-kr.mp4",
+    "cover": "/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-16/variant-b/kr/cover-2026-12-16-kr.jpg",
+    "meta": {
+      "duration": 10.066667,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "has_audio": true,
+      "audio_codec": "aac",
+      "slides": 5,
+      "expected_duration": 10.0,
+      "basis_set": "kr",
+      "date": "2026-12-16",
+      "bgm": "Carefree — Kevin MacLeod (CC BY 4.0)"
+    },
+    "caption": "📝 오늘의 국장 요약 | 26.12.16 (수)\n📈 코스피 5,039.69(+0.59%), 📉 코스닥 732.52(-1.08%)\n🔻🔺 양 지수 혼조\n⭐ 관심 종목 5선\n📉 카카오 29,700원(-6.16%)\n📉 NAVER 148,900원(-4.37%)\n📈 LG화학 267,000원(+4.50%)\n📈 LG에너지솔루션 357,500원(+3.17%)\n📉 HLB 27,050원(-2.17%)\n📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습\n💬 오늘 가장 눈에 띈 종목은 무엇인가요?\n🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요\n\n#오늘의국장 #국장 #코스피 #코스닥 #주식 #주식시황 #장마감시황 #주도주 #특징주\n\n🎵 Music: Carefree by Kevin MacLeod (CC BY 4.0)",
+    "collected_at_utc": "2026-12-16T12:55:20.766961+00:00",
+    "data_basis": {
+      "basis_set": "kr",
+      "set_label": "한국 기준",
+      "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+      "indices": {
+        "KOSPI": "2026-12-16",
+        "KOSDAQ": "2026-12-16"
+      },
+      "macro": {
+        "USD/KRW": "2026-12-16"
+      },
+      "watchlist": {
+        "035720": "2026-12-16",
+        "035420": "2026-12-16",
+        "051910": "2026-12-16",
+        "373220": "2026-12-16",
+        "028300": "2026-12-16"
+      }
+    },
+    "post_url": "https://www.instagram.com/p/DhAp6ZNAkR7/",
+    "publish_result": {
+      "returncode": 0,
+      "raw": "{\"_meta\":{\"data\":{\"fbids\":[18355691209251816],\"message_ids\":[]},\"tool_call_id\":\"call_01a27eedbb68712f9934752abffb93e1\"},\"media_fbid\":\"18355691209251816\"}\n",
+      "_meta": {
+        "data": {
+          "fbids": [
+            18355691209251816
+          ],
+          "message_ids": []
+        },
+        "tool_call_id": "call_01a27eedbb68712f9934752abffb93e1"
+      },
+      "media_fbid": "18355691209251816"
+    },
+    "verified_posts_count": 15
+  }
+}

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from analysis.fundamental import summarise_valuation
+from analysis.fundamental import summarise_valuation, valuation_metrics
 from analysis.technical import latest_indicators
 from app.pages._common import (
     build_stock_rows, filter_stocks, get_fundamentals, get_history, stock_news,
@@ -54,7 +54,11 @@ def render_stock_list(stocks, market: str, title: str, key_prefix: str) -> None:
     st.subheader("재무 요약")
     with st.spinner("재무정보 수집 중..."):
         fund = get_fundamentals(code, market, name)
+    for col, (label, value) in zip(st.columns(3), valuation_metrics(fund)):
+        col.metric(label, value)
     st.write(summarise_valuation(fund))
+    st.caption("값이 비어 있으면 수집 출처에서 제공되지 않은 항목입니다. "
+               "한국 종목은 DART 키가 설정되면 연간 사업보고서 기준으로 보완됩니다.")
     for n in fund.get("notes", []):
         st.write("- " + n)
     if fund.get("peers"):

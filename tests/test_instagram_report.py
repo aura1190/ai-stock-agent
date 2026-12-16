@@ -27,7 +27,8 @@ from PIL import Image
 from instagram_report.caption import build_caption
 from instagram_report.cards import render_all
 from instagram_report.collect import us_close_available
-from instagram_report.dedup import already_posted, content_hash, record_post
+from instagram_report.dedup import (already_posted, already_posted_basis,
+                                    content_hash, record_post)
 from instagram_report.validate import ValidationError, validate
 from instagram_report import DISCLAIMER
 
@@ -360,7 +361,7 @@ def test_validation_passes_on_us_mock():
     _, lines = render_all(data, Path("/tmp/ig-test-cards-us"))
     checks = validate(data, lines, build_caption(data))
     assert any("수치 대조 통과" in c for c in checks)
-    assert any("미국 기준" in c for c in checks)
+    assert any("미국 시장 내용만 포함" in c for c in checks)
     assert any("어제 미국 종가" in c for c in checks)
 
 
@@ -418,49 +419,99 @@ def test_validation_rejects_banned_phrase():
         validate(data, lines, caption)
 
 
-def test_caption_contains_disclaimer_and_fits_limit():
+def test_caption_report_style_no_disclaimer():
+    """Report-style caption approved 2026-12-11 (and actually posted):
+    '📝 오늘의 국장 요약 | YY.MM.DD (요일)', direction icons per
+    item, summary line, '⭐ 관심 종목 5선', per-set hashtags. No
+    disclaimer line (the user asked to remove it) and no set label."""
     caption = build_caption(MOCK_DATA)
-    assert DISCLAIMER in caption
+    assert DISCLAIMER not in caption
     assert len(caption) <= 2200
     assert "매수" not in caption and "수익 보장" not in caption
-    assert "#주식" in caption
-    # Title is "오늘의 시장요약"; KR set label present; KR content only.
-    assert "오늘의 시장요약" in caption
-    assert "한국 기준" in caption
+    assert "📝 오늘의 국장 요약 | 26.12.11 (금)" in caption
+    assert "📉 코스피 5,064.32(-5.36%)" in caption
+    assert "코스닥 707.88(-3.53%)" in caption
+    assert "🔻 양 지수 큰 폭 하락" in caption
+    assert "⭐ 관심 종목 5선" in caption
+    assert "📉 SK하이닉스 1,194,000원(-4.71%)" in caption
+    for tag in ("#오늘의국장", "#국장", "#코스피", "#코스닥", "#주식"):
+        assert tag in caption
+    assert "한국 기준" not in caption
+    assert "오늘의 시장요약" not in caption
     assert "(2026-12-11)의 시장 요약" not in caption
     for banned in ["장중", "AI 관심", "AI ", "선정", "추천", "경제 뉴스 TOP"]:
         assert banned not in caption, f"removed wording still in caption: {banned}"
     for banned in KR_SET_FORBIDDEN:
         assert banned not in caption, f"US content in KR caption: {banned}"
-    assert "5,064.32" not in caption  # caption uses raw float formatting
-    assert "5064.32" in caption
 
 
-def test_us_caption_contains_only_us_content():
+def test_us_caption_report_style():
     caption = build_caption(MOCK_US_DATA)
-    assert DISCLAIMER in caption
+    assert DISCLAIMER not in caption
     assert len(caption) <= 2200
-    assert "오늘의 시장요약" in caption
-    assert "미국 기준" in caption
-    assert "7100.15" in caption
+    assert "📝 오늘의 미장 요약 | 26.12.10 (목)" in caption
+    assert "📈 S&P 500 7,100.15(+0.76%)" in caption
+    assert "나스닥 23,606.80(+1.17%)" in caption
+    assert "다우 49,380.79(+0.47%)" in caption
+    assert "🔺 3대 지수 일제히 상승" in caption
+    assert "⭐ 관심 종목 5선" in caption
+    assert "📈 Meta $684.75(+5.45%)" in caption
+    for tag in ("#오늘의미장", "#미장", "#나스닥", "#주식"):
+        assert tag in caption
+    assert "미국 기준" not in caption
+    assert "7,100.15" in caption
     for banned in US_SET_FORBIDDEN:
         assert banned not in caption, f"KR content in US caption: {banned}"
-    assert "#미국주식" in caption
     assert "#코스피" not in caption
 
 
 def test_captions_differ_per_set():
     kr_caption = build_caption(MOCK_DATA)
     us_caption = build_caption(MOCK_US_DATA)
-    assert "한국 기준" in kr_caption
-    assert "미국 기준" in us_caption
-    assert "미국 기준" not in kr_caption
-    assert "한국 기준" not in us_caption
+    assert "국장" in kr_caption
+    assert "미장" in us_caption
+    assert "미장" not in kr_caption
+    assert "국장" not in us_caption
     assert kr_caption != us_caption
-    assert "7100.15" in us_caption
-    assert "7100.15" not in kr_caption
-    assert "5064.32" in kr_caption
-    assert "5064.32" not in us_caption
+    assert "7,100.15" in us_caption
+    assert "7,100.15" not in kr_caption
+    assert "5,064.32" in kr_caption
+    assert "5,064.32" not in us_caption
+
+
+def test_caption_has_next_check_comment_and_save_lines():
+    """Caption additions 2026-12-11: a '다음 체크' line, a comment-prompt
+    question, a save prompt, and the four market-summary hashtags."""
+    for data in (MOCK_DATA, MOCK_US_DATA):
+        caption = build_caption(data)
+        assert "📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습" in caption
+        assert "💬 오늘 가장 눈에 띈 종목은 무엇인가요?" in caption
+        assert "🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요" in caption
+        for tag in ("#주식시황", "#장마감시황", "#주도주", "#특징주"):
+            assert tag in caption
+
+
+def test_card1_headline_is_a_question_about_the_biggest_move():
+    """Card 1 hero headline is question-form since 2026-12-11: derived
+    from the day's biggest index move (both indices down sharply ->
+    '왜 이렇게 크게 빠졌을까?'; mixed -> '왜 엇갈렸을까?')."""
+    from instagram_report.cards import _question_headline, card1_summary
+
+    assert _question_headline([-5.36, -3.53], "") == "오늘 왜 이렇게 크게 빠졌을까?"
+    assert _question_headline([-5.36, -3.53], "미국 증시, ") == "미국 증시, 오늘 왜 이렇게 빠졌을까?"
+    assert _question_headline([-1.0, 2.0], "") == "오늘 왜 엇갈렸을까?"
+    assert _question_headline([1.5, 2.0], "") == "오늘 왜 동반 상승했을까?"
+    assert _question_headline([4.0, 5.0], "미국 증시, ") == "미국 증시, 오늘 왜 이렇게 올랐을까?"
+
+    # Rendered card 1 (mock data): KR big fall, US joint rise.
+    kr_card = card1_summary(copy.deepcopy(MOCK_DATA), variant="b")
+    assert "오늘 왜 이렇게 크게 빠졌을까?" in "\n".join(kr_card.lines)
+    us_card = card1_summary(copy.deepcopy(MOCK_US_DATA), variant="b")
+    assert "미국 증시, 오늘 왜 동반 상승했을까?" in "\n".join(us_card.lines)
+    # No orphaned "?" on its own wrapped line at hero size (56pt):
+    # the US big-rise headline drops "크게" for exactly this reason.
+    for card in (kr_card, us_card):
+        assert "?" not in [ln.strip() for ln in card.lines]
 
 
 def test_news_ranking_prefers_market_news_over_anecdote():
@@ -487,7 +538,13 @@ def test_dedup_prevents_double_post(tmp_path):
     record_post("2026-12-11", digest, caption, "https://example.invalid/p/1", [], log)
     assert already_posted("2026-12-11", digest, log)
     assert not already_posted("2026-12-11", "otherhash", log)
-    assert not already_posted("2026-12-12", digest, log)
+    # Same content under a later report date is still a duplicate
+    # (Monday run re-collecting Friday's close).
+    assert already_posted("2026-12-14", digest, log)
+    # Basis-date check: the mock caption carries the 2026-12-11 basis.
+    assert already_posted_basis("2026-12-11", log, set_name="kr", kind="carousel")
+    assert not already_posted_basis("2026-12-14", log, set_name="kr", kind="carousel")
+    assert not already_posted_basis("2026-12-11", log, set_name="us", kind="carousel")
 
 
 def test_dedup_is_scoped_per_set(tmp_path):
@@ -620,3 +677,94 @@ def test_caption_lists_five_watchlist_stocks():
 def test_render_all_rejects_unknown_variant(tmp_path):
     with pytest.raises(ValueError):
         render_all(MOCK_DATA, tmp_path, variant="c")
+
+
+# --- Reels (vertical 1080x1920 video, same data as the cards) ----------
+from instagram_report.reels import (  # noqa: E402
+    INDEX_SECS, TITLE_SECS, TOTAL_SECS, build_slides, probe_video,
+    render_reel)
+from instagram_report.validate import validate_reel  # noqa: E402
+
+
+def test_reel_renders_slides_1080x1920_and_validates(tmp_path):
+    """KR reel: 5 slides (title + 2 indices + watchlist + closing),
+    10s total. US reel: 6 slides (title + 3 indices + watchlist +
+    closing), 10s total. Every slide is 1080x1920, the video is
+    1080x1920 at 30fps and 10 seconds, has an audio stream (BGM),
+    the cover is a 1080x1920 JPEG, and validate_reel passes on the
+    mock data. The closing slide shows the one-line market summary
+    and the comment question on screen."""
+    for data, n_slides in ((MOCK_DATA, 5), (MOCK_US_DATA, 6)):
+        total = TOTAL_SECS
+        out_dir = tmp_path / "reel" / data["basis_set"]
+        video, cover, lines, meta = render_reel(data, out_dir)
+        assert len(lines) == n_slides
+        assert meta["slides"] == n_slides
+        assert meta["width"] == 1080 and meta["height"] == 1920
+        assert abs(meta["duration"] - total) <= 1.0
+        assert meta["duration"] <= 11
+        assert abs(meta["fps"] - 30) < 1
+        assert meta["has_audio"] is True
+        assert meta["audio_codec"] == "aac"
+        assert video.exists() and video.suffix == ".mp4"
+        assert cover.exists() and cover.suffix == ".jpg"
+        cover_img = Image.open(cover)
+        assert cover_img.size == (1080, 1920)
+        for i, slide_path in enumerate(sorted((out_dir / "slides").glob("slide*.jpg")), 1):
+            assert Image.open(slide_path).size == (1080, 1920)
+        title = "오늘의 미장 요약" if data["basis_set"] == "us" else "오늘의 국장 요약"
+        assert title in _joined(lines)
+        basis_date = "26.12.10 (목)" if data["basis_set"] == "us" else "26.12.11 (금)"
+        assert basis_date in _joined(lines)
+        # Closing slide: one-line summary + comment question on screen.
+        summary = ("3대 지수 일제히 상승" if data["basis_set"] == "us"
+                   else "양 지수 큰 폭 하락")
+        assert summary in _joined(lines)
+        assert "오늘 가장 눈에 띈 종목은 무엇인가요?" in _joined(lines)
+        # Slide durations add up to 10s.
+        assert sum(secs for _, secs in build_slides(data)) == total
+        # Reel validation passes (numbers re-checked against the data).
+        checks = validate_reel(data, lines, build_caption(data))
+        assert any("릴스 수치 대조 통과" in c for c in checks)
+
+
+def test_reel_contains_only_own_market_and_no_rsi(tmp_path):
+    """Reel slides contain only their own market and no RSI/MACD
+    content (variant B rules)."""
+    for data, forbidden in ((MOCK_DATA, KR_SET_FORBIDDEN),
+                            (MOCK_US_DATA, US_SET_FORBIDDEN)):
+        slides = build_slides(data)
+        joined = _joined([s.lines for s, _ in slides])
+        for banned in forbidden:
+            assert banned not in joined, f"cross-market content in reel: {banned}"
+        for banned in ("RSI", "MACD", "히스토그램", "모멘텀",
+                       "최근 20일 평균", "최근 60일 평균"):
+            assert banned not in joined, f"RSI/MACD content in reel: {banned}"
+
+
+def test_reel_validation_rejects_tampered_number(tmp_path):
+    """A tampered number on a reel slide fails validation."""
+    slides = build_slides(MOCK_DATA)
+    lines = [list(ls) for s, _ in slides for ls in [s.lines]]
+    validate_reel(MOCK_DATA, lines, build_caption(MOCK_DATA))
+    tampered = copy.deepcopy(lines)
+    tampered[1] = [ln.replace("5,064.32", "9,999.99") for ln in tampered[1]]
+    with pytest.raises(ValidationError):
+        validate_reel(MOCK_DATA, tampered, build_caption(MOCK_DATA))
+
+
+def test_reel_dedup_scoped_by_kind(tmp_path):
+    """A posted carousel does not block its reel; a posted reel does
+    block the same reel again."""
+    log = tmp_path / "posted_log.json"
+    caption = build_caption(MOCK_DATA)
+    digest = content_hash(caption, [])
+    record_post("2026-12-11", digest, caption, "https://example.invalid/p/1",
+                [], log, set_name="kr", kind="carousel")
+    assert already_posted("2026-12-11", digest, log, set_name="kr", kind="carousel")
+    assert not already_posted("2026-12-11", digest, log, set_name="kr", kind="reel")
+    record_post("2026-12-11", digest, caption, "https://example.invalid/p/2",
+                [], log, set_name="kr", kind="reel")
+    assert already_posted("2026-12-11", digest, log, set_name="kr", kind="reel")
+    # The reel record does not block the carousel either.
+    assert already_posted("2026-12-11", digest, log, set_name="kr", kind="carousel")

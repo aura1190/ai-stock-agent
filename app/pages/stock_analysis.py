@@ -11,7 +11,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from analysis.fundamental import summarise_valuation
+from analysis.fundamental import summarise_valuation, valuation_metrics
 from analysis.technical import compute_all, latest_indicators
 from app.pages._common import (
     ALL_STOCKS, NAME_TO_CODE, get_fundamentals, get_history, stock_news,
@@ -144,7 +144,11 @@ def render() -> None:
     st.subheader("주요 재무")
     with st.spinner("재무정보 수집 중..."):
         fund = get_fundamentals(code, market, name)
+    for col, (label, value) in zip(st.columns(3), valuation_metrics(fund)):
+        col.metric(label, value)
     st.write(summarise_valuation(fund))
+    st.caption("값이 비어 있으면 수집 출처에서 제공되지 않은 항목입니다. "
+               "한국 종목은 DART 키가 설정되면 연간 사업보고서 기준으로 보완됩니다.")
     st.json({k: v for k, v in fund.get("valuation", {}).items()})
     for n in fund.get("notes", []):
         st.write("- " + n)

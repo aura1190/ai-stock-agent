@@ -1,0 +1,444 @@
+{
+  "date": "2026-12-15",
+  "basis_set": "kr",
+  "set_label": "한국 기준",
+  "collected_at_utc": "2026-12-15T13:13:53.038843+00:00",
+  "indices": {
+    "KOSPI": {
+      "symbol": "KS11",
+      "name": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:53.038867+00:00",
+      "currency": "KRW",
+      "status": "close",
+      "last_close": 5010.04,
+      "as_of": "2026-12-15",
+      "change_1d_pct": -2.36,
+      "change_5d_pct": -5.97,
+      "change_20d_pct": 0.84
+    },
+    "KOSDAQ": {
+      "symbol": "KQ11",
+      "name": "KOSDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:53.806125+00:00",
+      "currency": "KRW",
+      "status": "close",
+      "last_close": 740.52,
+      "as_of": "2026-12-15",
+      "change_1d_pct": 0.86,
+      "change_5d_pct": 1.51,
+      "change_20d_pct": 13.92
+    }
+  },
+  "macro": {
+    "USD/KRW": {
+      "symbol": "KRW=X",
+      "success": true,
+      "value": 1341.01,
+      "change_1d_pct": 1.34,
+      "change_5d_pct": 2.23,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:53.980629+00:00",
+      "as_of": "2026-12-15",
+      "error": null
+    }
+  },
+  "news": {
+    "success": true,
+    "count": 0,
+    "failures": [],
+    "top3": []
+  },
+  "watchlist": [
+    {
+      "symbol": "000660",
+      "name": "SK하이닉스",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:59.856113+00:00",
+      "as_of": "2026-12-15",
+      "close": 1150000.0,
+      "change_1d_pct": -3.12,
+      "change_5d_pct": -8.8,
+      "change_20d_pct": 4.55,
+      "rsi14": 43.132035154803624,
+      "macd_hist": 5688.6683416008345,
+      "macd": -21347.63483629236,
+      "bb_pctb": 0.38612993172441323,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 43.1).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.39)."
+      }
+    },
+    {
+      "symbol": "035420",
+      "name": "NAVER",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:07.037289+00:00",
+      "as_of": "2026-12-15",
+      "close": 155700.0,
+      "change_1d_pct": -2.2,
+      "change_5d_pct": -4.42,
+      "change_20d_pct": -7.65,
+      "rsi14": 37.24580940173772,
+      "macd_hist": 146.3618724612379,
+      "macd": -4079.326028120762,
+      "bb_pctb": 0.19689981526582773,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 37.2).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.20)."
+      }
+    },
+    {
+      "symbol": "247540",
+      "name": "에코프로비엠",
+      "market": "KOSDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:10.844126+00:00",
+      "as_of": "2026-12-15",
+      "close": 95800.0,
+      "change_1d_pct": -2.54,
+      "change_5d_pct": -1.24,
+      "change_20d_pct": 13.11,
+      "rsi14": 52.31545144012043,
+      "macd_hist": 1230.5765135638571,
+      "macd": 1231.2923542627395,
+      "bb_pctb": 0.7185374891640158,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 52.3).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.72)."
+      }
+    },
+    {
+      "symbol": "005930",
+      "name": "삼성전자",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:58.145897+00:00",
+      "as_of": "2026-12-15",
+      "close": 172000.0,
+      "change_1d_pct": -1.83,
+      "change_5d_pct": -7.63,
+      "change_20d_pct": -9.38,
+      "rsi14": 37.47803386131516,
+      "macd_hist": 171.7012677811981,
+      "macd": -7832.746895457676,
+      "bb_pctb": 0.14769763771142336,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 37.5).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.15)."
+      }
+    },
+    {
+      "symbol": "051910",
+      "name": "LG화학",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:05.120714+00:00",
+      "as_of": "2026-12-15",
+      "close": 255500.0,
+      "change_1d_pct": -1.73,
+      "change_5d_pct": 3.86,
+      "change_20d_pct": 19.11,
+      "rsi14": 59.656273243873734,
+      "macd_hist": 5302.823192904276,
+      "macd": 6549.119684539386,
+      "bb_pctb": 0.8526396899457845,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 59.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.85)."
+      }
+    }
+  ],
+  "watchlist_all": [
+    {
+      "symbol": "005930",
+      "name": "삼성전자",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:58.145897+00:00",
+      "as_of": "2026-12-15",
+      "close": 172000.0,
+      "change_1d_pct": -1.83,
+      "change_5d_pct": -7.63,
+      "change_20d_pct": -9.38,
+      "rsi14": 37.47803386131516,
+      "macd_hist": 171.7012677811981,
+      "macd": -7832.746895457676,
+      "bb_pctb": 0.14769763771142336,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 37.5).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.15)."
+      }
+    },
+    {
+      "symbol": "000660",
+      "name": "SK하이닉스",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:13:59.856113+00:00",
+      "as_of": "2026-12-15",
+      "close": 1150000.0,
+      "change_1d_pct": -3.12,
+      "change_5d_pct": -8.8,
+      "change_20d_pct": 4.55,
+      "rsi14": 43.132035154803624,
+      "macd_hist": 5688.6683416008345,
+      "macd": -21347.63483629236,
+      "bb_pctb": 0.38612993172441323,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 43.1).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.39)."
+      }
+    },
+    {
+      "symbol": "373220",
+      "name": "LG에너지솔루션",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:01.968859+00:00",
+      "as_of": "2026-12-15",
+      "close": 346500.0,
+      "change_1d_pct": 1.02,
+      "change_5d_pct": 6.78,
+      "change_20d_pct": 13.79,
+      "rsi14": 57.67986156193453,
+      "macd_hist": 5706.789985009047,
+      "macd": 382.9367868048721,
+      "bb_pctb": 0.9720198182700531,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 57.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.97)."
+      }
+    },
+    {
+      "symbol": "005380",
+      "name": "현대차",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:03.509162+00:00",
+      "as_of": "2026-12-15",
+      "close": 268500.0,
+      "change_1d_pct": -0.92,
+      "change_5d_pct": -0.56,
+      "change_20d_pct": 4.47,
+      "rsi14": 44.318162046636374,
+      "macd_hist": 1745.186804528419,
+      "macd": -3422.5628937020665,
+      "bb_pctb": 0.4837841657207949,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 44.3).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.48)."
+      }
+    },
+    {
+      "symbol": "051910",
+      "name": "LG화학",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:05.120714+00:00",
+      "as_of": "2026-12-15",
+      "close": 255500.0,
+      "change_1d_pct": -1.73,
+      "change_5d_pct": 3.86,
+      "change_20d_pct": 19.11,
+      "rsi14": 59.656273243873734,
+      "macd_hist": 5302.823192904276,
+      "macd": 6549.119684539386,
+      "bb_pctb": 0.8526396899457845,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 59.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.85)."
+      }
+    },
+    {
+      "symbol": "035420",
+      "name": "NAVER",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:07.037289+00:00",
+      "as_of": "2026-12-15",
+      "close": 155700.0,
+      "change_1d_pct": -2.2,
+      "change_5d_pct": -4.42,
+      "change_20d_pct": -7.65,
+      "rsi14": 37.24580940173772,
+      "macd_hist": 146.3618724612379,
+      "macd": -4079.326028120762,
+      "bb_pctb": 0.19689981526582773,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 37.2).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.20)."
+      }
+    },
+    {
+      "symbol": "035720",
+      "name": "카카오",
+      "market": "KOSPI",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:08.833503+00:00",
+      "as_of": "2026-12-15",
+      "close": 31650.0,
+      "change_1d_pct": -0.78,
+      "change_5d_pct": 1.77,
+      "change_20d_pct": 0.32,
+      "rsi14": 52.05891114323605,
+      "macd_hist": 106.61274928010408,
+      "macd": 55.68904791514797,
+      "bb_pctb": 0.7065167964165454,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 52.1).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.71)."
+      }
+    },
+    {
+      "symbol": "247540",
+      "name": "에코프로비엠",
+      "market": "KOSDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:10.844126+00:00",
+      "as_of": "2026-12-15",
+      "close": 95800.0,
+      "change_1d_pct": -2.54,
+      "change_5d_pct": -1.24,
+      "change_20d_pct": 13.11,
+      "rsi14": 52.31545144012043,
+      "macd_hist": 1230.5765135638571,
+      "macd": 1231.2923542627395,
+      "bb_pctb": 0.7185374891640158,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 52.3).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.72)."
+      }
+    },
+    {
+      "symbol": "086520",
+      "name": "에코프로",
+      "market": "KOSDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:12.844771+00:00",
+      "as_of": "2026-12-15",
+      "close": 71600.0,
+      "change_1d_pct": -1.65,
+      "change_5d_pct": -4.41,
+      "change_20d_pct": 6.23,
+      "rsi14": 48.66595035241166,
+      "macd_hist": 399.03469029304557,
+      "macd": 29.64414153432881,
+      "bb_pctb": 0.5547256005802772,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 48.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.55)."
+      }
+    },
+    {
+      "symbol": "028300",
+      "name": "HLB",
+      "market": "KOSDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-15T13:14:14.854293+00:00",
+      "as_of": "2026-12-15",
+      "close": 27650.0,
+      "change_1d_pct": 0.55,
+      "change_5d_pct": -4.16,
+      "change_20d_pct": -2.12,
+      "rsi14": 38.39837753077895,
+      "macd_hist": 166.86935558449932,
+      "macd": -1410.1923797860218,
+      "bb_pctb": 0.33623042014536564,
+      "currency": "KRW",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 38.4).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.34)."
+      }
+    }
+  ],
+  "data_basis": {
+    "basis_set": "kr",
+    "set_label": "한국 기준",
+    "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+    "indices": {
+      "KOSPI": "2026-12-15",
+      "KOSDAQ": "2026-12-15"
+    },
+    "macro": {
+      "USD/KRW": "2026-12-15"
+    },
+    "watchlist": {
+      "000660": "2026-12-15",
+      "035420": "2026-12-15",
+      "247540": "2026-12-15",
+      "005930": "2026-12-15",
+      "051910": "2026-12-15"
+    }
+  },
+  "sources": {
+    "indices_kr": "FinanceDataReader (KRX)",
+    "indices_us": "yfinance / FinanceDataReader (Yahoo Finance)",
+    "macro": "yfinance (Yahoo Finance)",
+    "news": "Google News RSS"
+  }
+}

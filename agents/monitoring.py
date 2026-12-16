@@ -1,8 +1,9 @@
 """Watchlist monitoring (Phase C, C-4/C-5).
 
 Checks each watchlist symbol for alert conditions and records alert events
-in SQLite. Dashboard alerts are the primary channel; email is only sent
-when SMTP settings are configured (see reports/alerts.py note in README).
+in SQLite. Dashboard alerts are the primary channel; when SMTP settings
+are configured (automation/email_alerts.py) one summary email is sent per
+run for the newly created alerts. Without SMTP settings email is a no-op.
 Alert types: sharp price move (>=5% in a day), volume surge (>=2x MA20),
 RSI extreme (<=25 or >=75), trend reversal (SMA20/SMA60 cross).
 
@@ -46,7 +47,14 @@ def acknowledge_alert(conn, alert_id: int) -> bool:
     return cur.rowcount > 0
 
 
-def check_watchlist(conn=None, notify: bool = False) -> list[dict]:
+def check_watchlist(conn=None, notify: bool = False,
+                    email: bool = True) -> list[dict]:
+    """Run one monitoring pass; return only newly created alerts.
+
+    ``email=True`` (default) sends one summary email for the new alerts
+    when SMTP is configured, and is a no-op otherwise. Pass email=False
+    to suppress email even when configured.
+    """
     conn = conn or connect(DB_PATH)
     rows = conn.execute("SELECT symbol, name, market FROM watchlist").fetchall()
     now = datetime.now(timezone.utc)
@@ -89,6 +97,14 @@ def check_watchlist(conn=None, notify: bool = False) -> list[dict]:
         except Exception:  # noqa: BLE001 - one bad symbol must not stop monitoring
             continue
     conn.commit()
+    if email and alerts:
+        try:
+            from automation.email_alerts import send_alerts_email
+            result = send_alerts_email(alerts)
+            if result.get("configured") and not result.get("sent"):
+                logger.warning("이메일 알림 발송 실패: %s", result.get("error"))
+        except Exception:  # noqa: BLE001 - email must never break monitoring
+            logger.exception("이메일 알림 전송 실패")
     return alerts
 
 

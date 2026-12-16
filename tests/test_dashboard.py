@@ -286,3 +286,30 @@ def test_streamlit_serves_http_200():
             proc.wait(timeout=15)
         except Exception:
             proc.kill()
+
+
+# --- 재무 요약 PER/PBR/EPS cells (synthetic values) ---
+
+def test_valuation_metrics_always_shows_three_cells():
+    from analysis.fundamental import summarise_valuation, valuation_metrics
+    # 값이 전부 없는 경우에도 칸이 사라지지 않고 비어 있다고 표시된다.
+    empty = {"name": "합성종목", "symbol": "000001", "valuation": {}}
+    assert valuation_metrics(empty) == [
+        ("PER", "비어 있음"), ("PBR", "비어 있음"), ("EPS", "비어 있음")]
+    summary = summarise_valuation(empty)
+    assert "PER 비어 있음" in summary
+    assert "PBR 비어 있음" in summary
+    assert "EPS 비어 있음" in summary
+
+
+def test_valuation_metrics_formats_values():
+    from analysis.fundamental import valuation_metrics
+    # 합성 수치: DART 보완 등으로 값이 채워지면 그대로 표시된다.
+    filled = {"valuation": {"trailing_pe": 12.34, "price_to_book": 1.234,
+                             "trailing_eps": 5000}}
+    assert valuation_metrics(filled) == [
+        ("PER", "12.3배"), ("PBR", "1.23배"), ("EPS", "5,000")]
+    partial = {"valuation": {"trailing_pe": None, "price_to_book": 0.85,
+                              "trailing_eps": None}}
+    assert valuation_metrics(partial) == [
+        ("PER", "비어 있음"), ("PBR", "0.85배"), ("EPS", "비어 있음")]

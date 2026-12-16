@@ -1,0 +1,6 @@
+file '/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-15/variant-b/us/seg1.mp4'
+file '/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-15/variant-b/us/seg2.mp4'
+file '/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-15/variant-b/us/seg3.mp4'
+file '/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-15/variant-b/us/seg4.mp4'
+file '/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-15/variant-b/us/seg5.mp4'
+file '/home/hatch/workspace/ai-stock-agent/instagram_report/reels/2026-12-15/variant-b/us/seg6.mp4'

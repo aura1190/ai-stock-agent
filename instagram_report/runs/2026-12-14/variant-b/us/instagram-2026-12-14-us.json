@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-14",
+  "basis_set": "us",
+  "set_label": "미국 기준",
+  "collected_at_utc": "2026-12-14T21:27:52.013430+00:00",
+  "indices": {
+    "S&P 500": {
+      "symbol": "^GSPC",
+      "name": "S&P 500",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:27:52.013446+00:00",
+      "currency": "USD",
+      "status": "close",
+      "last_close": 6984.58,
+      "as_of": "2026-12-14",
+      "change_1d_pct": -1.15,
+      "change_5d_pct": -3.29,
+      "change_20d_pct": -7.63
+    },
+    "NASDAQ": {
+      "symbol": "^IXIC",
+      "name": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:27:58.036269+00:00",
+      "currency": "USD",
+      "status": "close",
+      "last_close": 23308.75,
+      "as_of": "2026-12-14",
+      "change_1d_pct": -1.18,
+      "change_5d_pct": -2.17,
+      "change_20d_pct": -7.27
+    },
+    "Dow Jones": {
+      "symbol": "^DJI",
+      "name": "Dow Jones",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:00.133910+00:00",
+      "currency": "USD",
+      "status": "close",
+      "last_close": 48499.55,
+      "as_of": "2026-12-14",
+      "change_1d_pct": -1.01,
+      "change_5d_pct": -3.81,
+      "change_20d_pct": -7.35
+    }
+  },
+  "macro": {
+    "VIX": {
+      "symbol": "^VIX",
+      "success": true,
+      "value": 24.56,
+      "change_1d_pct": 5.63,
+      "change_5d_pct": 5.59,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:02.344578+00:00",
+      "as_of": "2026-12-14",
+      "error": null
+    },
+    "US 10Y Treasury Yield": {
+      "symbol": "^TNX",
+      "success": true,
+      "value": 4.86,
+      "change_1d_pct": -0.49,
+      "change_5d_pct": -2.9,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:04.623193+00:00",
+      "as_of": "2026-12-14",
+      "error": null
+    }
+  },
+  "news": {
+    "success": true,
+    "count": 25,
+    "failures": [],
+    "top3": [
+      {
+        "title": "Stock market today: Dow, S&P 500, Nasdaq retreat as tech slides, with Oracle earnings in focus - Yahoo Finance",
+        "published_at": "2026-12-14T21:23:38+00:00",
+        "source": "Yahoo Finance",
+        "feed": "Google News - Markets",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQUUV0M2x2aEdiNnhVdGFXeGRvXzhyYndMcW5uVDI5NTJVdlU1NWxwOUdmaTR5SVZtcFZUeG95WVFldlVYSGNJOXBDeTdaVU5uX1plYXVKcEc1N1pPVVczRGh6OWdSdFpKRl84SFFFVXlyY1h5NmFobDRoYmhpbkFsZ0Y3RldyaFByQnhMWk00MWNvbkR3N2dULWlNVjZna2x5a3BqQUkwX1R4WkNrSl9MaEh5MXg4aG9QUUE?oc=5",
+        "summary": "Stock market today: Dow, S&P 500, Nasdaq retreat as tech slides, with Oracle earnings in focus&nbsp;&nbsp;Yahoo Finance",
+        "impact": "neutral",
+        "impact_reason": "긍정/부정 키워드 균형 (0개/0개, 규칙 기반 휴리스틱)",
+        "collected_at": "2026-12-14T21:28:08.431571+00:00"
+      },
+      {
+        "title": "Stock Market Today: Dow, S&P 500 Slip; Anthropic in Focus — Live Updates - WSJ",
+        "published_at": "2026-12-14T19:41:00+00:00",
+        "source": "WSJ",
+        "feed": "Google News - Markets",
+        "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPT0xtaWtZRkNwQ2MweXlIOGtNa2xtcTFqZVpZalgxQnR1Vnd5TTMzWFNIaVctUTRhWDBmRUNPbUdVVzJKOEM2cUY3X3hnWjZmUU5OLXItQ1MzT24xb1FXNElON3NhejFyd1JvUU9FcEpuXy1Na3BCS25CLXBONUd2TXpsSnJsZU0?oc=5",
+        "summary": "Stock Market Today: Dow, S&P 500 Slip; Anthropic in Focus — Live Updates&nbsp;&nbsp;WSJ",
+        "impact": "neutral",
+        "impact_reason": "긍정/부정 키워드 균형 (0개/0개, 규칙 기반 휴리스틱)",
+        "collected_at": "2026-12-14T21:28:08.431676+00:00"
+      },
+      {
+        "title": "Pakistan Holds Interest Rate as Inflation Risks Persist - Bloomberg",
+        "published_at": "2026-12-14T11:52:04+00:00",
+        "source": "Bloomberg",
+        "feed": "Google News - Economy",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPZzF3THZJaWFiYzJaZG1GWGJsT2NxQUVyV1FfdVZveFpGTF9kdG1YM2NUdGx5X292U2tZN3Y3bW5RdndmTmkweEthZXFxTl9RVUhtb296UzVRUlhyN1BocE10b3VMOE5XZXprd1RBU0lsby1jbEp5VDJzdG5SdWxJdXJZZVVvVlF1ZHA4OWVTemlEN3FVMDgxbkROMEdpNkxvUjJ5LUI1cDJoT00?oc=5",
+        "summary": "Pakistan Holds Interest Rate as Inflation Risks Persist&nbsp;&nbsp;Bloomberg",
+        "impact": "negative",
+        "impact_reason": "부정 키워드 1개 vs 긍정 키워드 0개 (규칙 기반 휴리스틱)",
+        "collected_at": "2026-12-14T21:28:10.011879+00:00"
+      }
+    ]
+  },
+  "watchlist": [
+    {
+      "symbol": "META",
+      "name": "Meta",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:30.065161+00:00",
+      "as_of": "2026-12-14",
+      "close": 659.14,
+      "change_1d_pct": -4.1,
+      "change_5d_pct": 1.31,
+      "change_20d_pct": 2.72,
+      "rsi14": 54.68476039088729,
+      "macd_hist": 6.833018751472157,
+      "macd": 6.935017208779527,
+      "bb_pctb": 0.7625247748858781,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 54.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.76)."
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:32.155150+00:00",
+      "as_of": "2026-12-14",
+      "close": 362.57,
+      "change_1d_pct": 3.84,
+      "change_5d_pct": -1.51,
+      "change_20d_pct": -7.09,
+      "rsi14": 43.95985178373282,
+      "macd_hist": -5.856117422079151,
+      "macd": -6.2421110368374,
+      "bb_pctb": 0.30415782498039123,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 44.0).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 위에 있어 단기 상승 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.30)."
+      }
+    },
+    {
+      "symbol": "JPM",
+      "name": "JPMorgan",
+      "market": "NYSE",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:36.384492+00:00",
+      "as_of": "2026-12-14",
+      "close": 294.09,
+      "change_1d_pct": -2.91,
+      "change_5d_pct": -6.57,
+      "change_20d_pct": -15.05,
+      "rsi14": 25.397142030043057,
+      "macd_hist": -2.078464111630473,
+      "macd": -8.217765991081706,
+      "bb_pctb": -0.09792446244602974,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "과매도 구간 (RSI 25.4 ≤ 30). 단기 반등 가능성 있으나 추세 확인 필요.",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 하단 이탈(%B < 0). 단기 과매도 가능.",
+        "volume": "거래량이 20일 평균의 1.8배로 증가."
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:23.184698+00:00",
+      "as_of": "2026-12-14",
+      "close": 123.62,
+      "change_1d_pct": -3.07,
+      "change_5d_pct": -5.54,
+      "change_20d_pct": -24.09,
+      "rsi14": 31.385811604772286,
+      "macd_hist": -0.34983440002544164,
+      "macd": -15.303255531192207,
+      "bb_pctb": 0.1023049935361648,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 31.4).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.10)."
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:20.816330+00:00",
+      "as_of": "2026-12-14",
+      "close": 428.19,
+      "change_1d_pct": -2.66,
+      "change_5d_pct": -6.62,
+      "change_20d_pct": -18.27,
+      "rsi14": 28.889604917033324,
+      "macd_hist": -4.289163622048395,
+      "macd": -20.088945719409878,
+      "bb_pctb": -0.007734022487093218,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "과매도 구간 (RSI 28.9 ≤ 30). 단기 반등 가능성 있으나 추세 확인 필요.",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 하단 이탈(%B < 0). 단기 과매도 가능."
+      }
+    }
+  ],
+  "watchlist_all": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:18.430173+00:00",
+      "as_of": "2026-12-14",
+      "close": 332.67,
+      "change_1d_pct": -1.77,
+      "change_5d_pct": -4.8,
+      "change_20d_pct": -6.62,
+      "rsi14": 36.14278248208671,
+      "macd_hist": -2.2269336349951745,
+      "macd": -1.5055496410698197,
+      "bb_pctb": -0.1734714127867329,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 36.1).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 위에 있어 단기 상승 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 하단 이탈(%B < 0). 단기 과매도 가능."
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:20.816330+00:00",
+      "as_of": "2026-12-14",
+      "close": 428.19,
+      "change_1d_pct": -2.66,
+      "change_5d_pct": -6.62,
+      "change_20d_pct": -18.27,
+      "rsi14": 28.889604917033324,
+      "macd_hist": -4.289163622048395,
+      "macd": -20.088945719409878,
+      "bb_pctb": -0.007734022487093218,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "과매도 구간 (RSI 28.9 ≤ 30). 단기 반등 가능성 있으나 추세 확인 필요.",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 하단 이탈(%B < 0). 단기 과매도 가능."
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:23.184698+00:00",
+      "as_of": "2026-12-14",
+      "close": 123.62,
+      "change_1d_pct": -3.07,
+      "change_5d_pct": -5.54,
+      "change_20d_pct": -24.09,
+      "rsi14": 31.385811604772286,
+      "macd_hist": -0.34983440002544164,
+      "macd": -15.303255531192207,
+      "bb_pctb": 0.1023049935361648,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 31.4).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.10)."
+      }
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:25.665532+00:00",
+      "as_of": "2026-12-14",
+      "close": 266.59,
+      "change_1d_pct": -0.84,
+      "change_5d_pct": -7.35,
+      "change_20d_pct": -9.87,
+      "rsi14": 36.07698901995012,
+      "macd_hist": -0.50679995298891,
+      "macd": -6.947867676538806,
+      "bb_pctb": 0.11371342643790383,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 36.1).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.11)."
+      }
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:27.960084+00:00",
+      "as_of": "2026-12-14",
+      "close": 253.28,
+      "change_1d_pct": 0.35,
+      "change_5d_pct": -0.78,
+      "change_20d_pct": -5.02,
+      "rsi14": 47.466803057759414,
+      "macd_hist": -0.6187585147739101,
+      "macd": -0.8419078654036127,
+      "bb_pctb": 0.3743511629792311,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 47.5).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 위에 있어 단기 상승 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.37)."
+      }
+    },
+    {
+      "symbol": "META",
+      "name": "Meta",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:30.065161+00:00",
+      "as_of": "2026-12-14",
+      "close": 659.14,
+      "change_1d_pct": -4.1,
+      "change_5d_pct": 1.31,
+      "change_20d_pct": 2.72,
+      "rsi14": 54.68476039088729,
+      "macd_hist": 6.833018751472157,
+      "macd": 6.935017208779527,
+      "bb_pctb": 0.7625247748858781,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 54.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 양수: 상승 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.76)."
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:32.155150+00:00",
+      "as_of": "2026-12-14",
+      "close": 362.57,
+      "change_1d_pct": 3.84,
+      "change_5d_pct": -1.51,
+      "change_20d_pct": -7.09,
+      "rsi14": 43.95985178373282,
+      "macd_hist": -5.856117422079151,
+      "macd": -6.2421110368374,
+      "bb_pctb": 0.30415782498039123,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 44.0).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 위에 있어 단기 상승 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.30)."
+      }
+    },
+    {
+      "symbol": "AMD",
+      "name": "AMD",
+      "market": "NASDAQ",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:34.381588+00:00",
+      "as_of": "2026-12-14",
+      "close": 408.5,
+      "change_1d_pct": -2.8,
+      "change_5d_pct": -4.71,
+      "change_20d_pct": -23.51,
+      "rsi14": 41.67642343542967,
+      "macd_hist": -1.2455786083115434,
+      "macd": -24.369885835054276,
+      "bb_pctb": 0.22899804912435798,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 41.7).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.23)."
+      }
+    },
+    {
+      "symbol": "JPM",
+      "name": "JPMorgan",
+      "market": "NYSE",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:36.384492+00:00",
+      "as_of": "2026-12-14",
+      "close": 294.09,
+      "change_1d_pct": -2.91,
+      "change_5d_pct": -6.57,
+      "change_20d_pct": -15.05,
+      "rsi14": 25.397142030043057,
+      "macd_hist": -2.078464111630473,
+      "macd": -8.217765991081706,
+      "bb_pctb": -0.09792446244602974,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "과매도 구간 (RSI 25.4 ≤ 30). 단기 반등 가능성 있으나 추세 확인 필요.",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 아래에 있어 단기 하락 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 하단 이탈(%B < 0). 단기 과매도 가능.",
+        "volume": "거래량이 20일 평균의 1.8배로 증가."
+      }
+    },
+    {
+      "symbol": "JNJ",
+      "name": "Johnson & Johnson",
+      "market": "NYSE",
+      "success": true,
+      "source": "FinanceDataReader",
+      "collected_at": "2026-12-14T21:28:38.737626+00:00",
+      "as_of": "2026-12-14",
+      "close": 259.54,
+      "change_1d_pct": 0.41,
+      "change_5d_pct": -3.12,
+      "change_20d_pct": -9.17,
+      "rsi14": 39.830017493427825,
+      "macd_hist": -1.5951539908929468,
+      "macd": -2.9269892784182048,
+      "bb_pctb": 0.12354915832318374,
+      "currency": "USD",
+      "interpretation": {
+        "RSI14": "중립 구간 (RSI 39.8).",
+        "trend": "단기 이평선(SMA20)이 중기 이평선(SMA60) 위에 있어 단기 상승 추세.",
+        "MACD": "MACD 히스토그램 음수: 하락 모멘텀 우세.",
+        "Bollinger": "볼린저 밴드 내부 (%B 0.12)."
+      }
+    }
+  ],
+  "data_basis": {
+    "basis_set": "us",
+    "set_label": "미국 기준",
+    "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+    "indices": {
+      "S&P 500": "2026-12-14",
+      "NASDAQ": "2026-12-14",
+      "Dow Jones": "2026-12-14"
+    },
+    "macro": {
+      "VIX": "2026-12-14",
+      "US 10Y Treasury Yield": "2026-12-14"
+    },
+    "watchlist": {
+      "META": "2026-12-14",
+      "TSLA": "2026-12-14",
+      "JPM": "2026-12-14",
+      "NVDA": "2026-12-14",
+      "MSFT": "2026-12-14"
+    }
+  },
+  "sources": {
+    "indices_us": "yfinance / FinanceDataReader (Yahoo Finance)",
+    "macro": "yfinance (Yahoo Finance)",
+    "news": "Google News RSS"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-12",
+  "dry_run": true,
+  "variant": "b",
+  "sets": {
+    "us": {
+      "status": "VALIDATED",
+      "set_label": "미국 기준",
+      "cards": [
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-12/variant-b/us/card1-2026-12-12.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-12/variant-b/us/card2-2026-12-12.jpg",
+        "/home/hatch/workspace/ai-stock-agent/instagram_report/cards/2026-12-12/variant-b/us/card3-2026-12-12.jpg"
+      ],
+      "data_basis": {
+        "basis_set": "us",
+        "set_label": "미국 기준",
+        "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+        "indices": {
+          "S&P 500": "2026-12-11",
+          "NASDAQ": "2026-12-11",
+          "Dow Jones": "2026-12-11"
+        },
+        "macro": {
+          "VIX": "2026-12-11",
+          "US 10Y Treasury Yield": "2026-12-11"
+        },
+        "watchlist": {
+          "META": "2026-12-11",
+          "AMD": "2026-12-11",
+          "NVDA": "2026-12-11",
+          "GOOGL": "2026-12-11",
+          "AAPL": "2026-12-11"
+        }
+      },
+      "error": null
+    }
+  }
+}
