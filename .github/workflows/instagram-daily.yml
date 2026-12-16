@@ -1,0 +1,82 @@
+# Instagram daily card news — generate & commit only (NO auto-posting).
+#
+# Schedule: 07:30 UTC daily = 16:30 KST = 02:30 EST.
+# At that time the KR market has closed and the previous US session has
+# closed, so the report date is *yesterday* in UTC. The workflow therefore
+# passes --date $(date -u -d "yesterday" +%Y-%m-%d).
+# Both sets can be built at this time: the KR set uses the Korean close
+# of the report date, and the US set uses yesterday's US close (the last
+# completed US session before the report date) — no waiting for today's
+# US close. Each set contains ONLY its own market (strict separation).
+#
+# IMPORTANT LIMITATION (do not "fix" by adding a post step):
+# - The Muse instagram-cli needs the user's Muse-connected Instagram
+#   session, so it cannot run inside GitHub Actions.
+# - The stock.sum account is a personal account, so the Instagram Graph API
+#   cannot auto-post from Actions either. That would require converting the
+#   account to a professional account, linking a Facebook Page, and creating
+#   a Meta developer app with a long-lived token — none of which exists now.
+# This workflow therefore only generates the cards, validates them, and
+# commits them + the validation log. Posting is a separate step run locally
+# or via Muse:
+#   python -m instagram_report.run --date YYYY-MM-DD --post
+# See README ("Instagram 일일 카드 뉴스") for details.
+name: Instagram daily cards
+
+on:
+  schedule:
+    # Every day at 07:30 UTC (16:30 KST) — after the KR close and the
+    # previous US close. Runs in the Actions ephemeral environment.
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Korean font (Noto Sans CJK KR)
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate cards (dry-run, no posting)
+        env:
+          INSTAGRAM_DRY_RUN: "1"
+        run: |
+          REPORT_DATE=$(date -u -d "yesterday" +%Y-%m-%d)
+          echo "REPORT_DATE=$REPORT_DATE" >> "$GITHUB_ENV"
+          # Both sets are built here: KR set (Korean close of the report
+          # date) and US set (yesterday's US close). No waiting for
+          # today's US close is needed.
+          python -m instagram_report.run --date "$REPORT_DATE" --set all --dry-run
+
+      - name: Run tests
+        run: python -m pytest tests/ -q
+
+      - name: Commit cards and validation log
+        run: |
+          git config user.name "ai-stock-agent"
+          git config user.email "ai-stock-agent@users.noreply.github.com"
+          git add instagram_report/cards/ instagram_report/runs/ || true
+          git diff --cached --quiet || git commit -m "Instagram cards ${REPORT_DATE} (generated, not posted)"
+          git push || echo "push skipped (no changes or no permission)"
+
+      - name: Upload cards artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-cards-${{ env.REPORT_DATE }}
+          path: instagram_report/cards/
+          retention-days: 30

@@ -1,0 +1,58 @@
+# Daily collection & report.
+# Schedule: 07:00 UTC = 16:00 KST = 02:00 EST.
+# Runs after the US market close and before the next KR market open.
+# See also .github/workflows/daily-report.yml (07:30 UTC, report only).
+name: Daily collection & report
+
+on:
+  schedule:
+    # Every day at 07:00 UTC (16:00 KST) — after the US close and before the
+    # next KR open. Runs in the Actions ephemeral environment.
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-and-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect market data and news
+        env:
+          NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -m app.main collect
+
+      - name: Generate daily report
+        run: python -m app.main report
+
+      - name: Run tests
+        run: python -m pytest tests/ -q
+
+      - name: Commit snapshot and report
+        run: |
+          git config user.name "ai-stock-agent"
+          git config user.email "ai-stock-agent@users.noreply.github.com"
+          git add data/phase_a_snapshot.json reports/output/ || true
+          git diff --cached --quiet || git commit -m "Daily data snapshot and report $(date -u +%Y-%m-%d)"
+          git push || echo "push skipped (no changes or no permission)"
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-report-${{ github.run_number }}
+          path: reports/output/
+          retention-days: 30
