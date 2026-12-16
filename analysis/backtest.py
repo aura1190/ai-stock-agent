@@ -153,3 +153,24 @@ def _metrics(eq: pd.Series, initial: float, trades: list[dict], bench_ret: float
         "benchmark_buy_hold_pct": round(bench_ret * 100, 2),
         "days": days,
     }
+
+
+def signal_forward_returns(df, horizons=(1,5,20)):
+    """Forward return after SMA cross-up signals (evaluation only)."""
+    d=compute_all(df).dropna(subset=["SMA20","SMA60"])
+    sig=(d["SMA20"]>d["SMA60"])&(d["SMA20"].shift(1)<=d["SMA60"].shift(1))
+    out={}
+    for h in horizons:
+        r=(d["Close"].shift(-h)/d["Close"]-1)[sig].dropna()
+        out[f"{h}d"]={"count":int(len(r)),"mean_pct":round(float(r.mean()*100),3) if len(r) else None,"win_rate_pct":round(float((r>0).mean()*100),1) if len(r) else None}
+    return out
+
+def walk_forward(df, folds=3, **kw):
+    """Split chronologically into folds; run backtest per fold (no shuffling)."""
+    if len(df)<200: return {"success":False,"error":"need >=200 rows"}
+    size=len(df)//folds; results=[]
+    for i in range(folds):
+        part=df.iloc[max(0,i*size-80):(i+1)*size]  # warm-up overlap for indicators
+        r=backtest_frame(part,split=str(part.index[min(80,len(part)-1)].date()),**kw)
+        results.append({"fold":i+1,"success":r.get("success"),"metrics":r.get("metrics",{}),"trades":r.get("trade_count",0)})
+    return {"success":True,"folds":results,"forward":signal_forward_returns(df)}

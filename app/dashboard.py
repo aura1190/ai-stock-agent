@@ -36,9 +36,12 @@ from app.pages import (
     watchlist,
 )
 from config.settings import DISCLAIMER
+from app.auth import require_login
 
 st.set_page_config(page_title="AI Stock Investment Agent", layout="wide")
 st.title("AI Stock Investment Agent")
+if not require_login(st):
+    st.stop()
 st.caption("한국·미국 주식 분석 — 투자 참고 정보이며 수익률을 보장하지 않습니다. 실제 매매 주문은 실행하지 않습니다.")
 
 # (메뉴 이름, URL 경로, 렌더 함수) — url_path는 메뉴마다 달라야 하고,
