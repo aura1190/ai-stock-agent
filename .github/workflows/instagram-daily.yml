@@ -27,7 +27,7 @@ on:
   schedule:
     # Every day at 07:30 UTC (16:30 KST) — after the KR close and the
     # previous US close. Runs in the Actions ephemeral environment.
-    - cron: "30 7 * * *"
+    - cron: "30 7 * * 2-6"
   workflow_dispatch:
 
 permissions:
