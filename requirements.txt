@@ -14,3 +14,4 @@ requests==2.33.0
 beautifulsoup4==4.12.3
 lxml==6.1.0
 Pillow==13.0.0
+pytest==9.2.0

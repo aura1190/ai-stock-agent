@@ -34,6 +34,28 @@ def publish_carousel(card_paths: list[Path], caption: str,
     return result
 
 
+def publish_reel(video_path: Path, cover_path: Path, caption: str,
+                 account_id: str = ACCOUNT_FBID) -> dict:
+    """Post a reel (video + cover image) with the same CLI result shape as
+    :func:`publish_carousel`. Used by ``run.py --reel --post``."""
+    cmd = [CLI, "post-reel", "--account-id", account_id,
+           "--video", str(video_path), "--cover", str(cover_path),
+           "--caption", caption]
+    logger.info("publishing reel %s to %s", video_path, account_id)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    out = (proc.stdout or "") + (proc.stderr or "")
+    result: dict = {"returncode": proc.returncode, "raw": out[:2000]}
+    try:
+        parsed = json.loads(proc.stdout)
+        if isinstance(parsed, dict):
+            result.update(parsed)
+    except (ValueError, TypeError):
+        pass
+    if proc.returncode != 0:
+        raise RuntimeError(f"instagram-cli post-reel failed (rc={proc.returncode}): {out[:1000]}")
+    return result
+
+
 def extract_post_url(result: dict) -> str | None:
     """Find a post URL in the publish result (several possible shapes)."""
     for key in ("post_url", "url", "permalink", "link"):

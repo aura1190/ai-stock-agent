@@ -267,6 +267,32 @@ def _interpretation_line(chg) -> str:
     return "오늘 한 줄 해석: 시장 흐름을 지표와 함께 확인하세요."
 
 
+def _question_headline(changes, prefix: str = "") -> str:
+    """Question-form hero headline for card 1, from the day's own index moves.
+
+    Both/all down sharply (each <= -3%) -> '왜 이렇게 크게 빠졌을까?';
+    all down -> '왜 동반 하락했을까?'; all up sharply (each >= 3%) ->
+    '왜 이렇게 올랐을까?'; all up -> '왜 동반 상승했을까?'; mixed ->
+    '왜 엇갈렸을까?'. With a prefix (e.g. '미국 증시, ') the word '크게'
+    is dropped so the headline fits at hero size (56pt) without wrapping
+    the '?' onto a line of its own.
+    """
+    vals = [v for v in changes if v is not None]
+    if not vals:
+        return f"{prefix}시장 데이터 일부 누락 — 각 항목 확인 필요"
+    if all(v < 0 for v in vals):
+        if all(v <= -3 for v in vals):
+            return f"{prefix}오늘 왜 이렇게 {'빠졌을까?' if prefix else '크게 빠졌을까?'}"
+        return f"{prefix}오늘 왜 동반 하락했을까?"
+    if all(v > 0 for v in vals):
+        if all(v >= 3 for v in vals):
+            return f"{prefix}오늘 왜 이렇게 {'올랐을까?' if prefix else '크게 올랐을까?'}"
+        return f"{prefix}오늘 왜 동반 상승했을까?"
+    if all(v == 0 for v in vals):
+        return f"{prefix}오늘 왜 보합이었을까?"
+    return f"{prefix}오늘 왜 엇갈렸을까?"
+
+
 def card1_summary(data: dict, variant: str = "a") -> Card:
     # variant is accepted for a uniform builder signature; card 1 has
     # no RSI/MACD content and is identical in both variants (the gold
@@ -276,17 +302,7 @@ def card1_summary(data: dict, variant: str = "a") -> Card:
         # US set only: S&P 500, NASDAQ, Dow Jones, VIX, US 10Y.
         sp, nasdaq = _idx(data, "S&P 500"), _idx(data, "NASDAQ")
         s_chg, n_chg = sp.get("change_1d_pct"), nasdaq.get("change_1d_pct")
-        if s_chg is not None and n_chg is not None:
-            if s_chg < -3 and n_chg < -3:
-                headline = "미국 증시 급락"
-            elif s_chg > 0 and n_chg > 0:
-                headline = "미국 증시 동반 상승"
-            elif s_chg < 0 and n_chg < 0:
-                headline = "미국 증시 동반 하락"
-            else:
-                headline = "S&P 500·나스닥 엇갈린 흐름"
-        else:
-            headline = "시장 데이터 일부 누락 — 각 항목 확인 필요"
+        headline = _question_headline([s_chg, n_chg], "미국 증시, ")
         c.hero(headline)
         _index_row(c, "S&P 500", sp)
         _index_row(c, "NASDAQ", nasdaq)
@@ -318,17 +334,7 @@ def card1_summary(data: dict, variant: str = "a") -> Card:
     # KR set only: KOSPI, KOSDAQ, USD/KRW.
     kospi, kosdaq = _idx(data, "KOSPI"), _idx(data, "KOSDAQ")
     k_chg, q_chg = kospi.get("change_1d_pct"), kosdaq.get("change_1d_pct")
-    if k_chg is not None and q_chg is not None:
-        if k_chg < -3 and q_chg < -3:
-            headline = "한국 증시 급락"
-        elif k_chg > 0 and q_chg > 0:
-            headline = "한국 증시 동반 상승"
-        elif k_chg < 0 and q_chg < 0:
-            headline = "한국 증시 동반 하락"
-        else:
-            headline = "코스피·코스닥 엇갈린 흐름"
-    else:
-        headline = "시장 데이터 일부 누락 — 각 항목 확인 필요"
+    headline = _question_headline([k_chg, q_chg], "")
     c.hero(headline)
     _index_row(c, "KOSPI", kospi)
     _index_row(c, "KOSDAQ", kosdaq)

@@ -57,7 +57,6 @@ from instagram_report.dedup import (already_posted, already_posted_basis,
                                     content_hash, record_post)  # noqa: E402
 from instagram_report.publish import (  # noqa: E402
     extract_post_url, publish_carousel, publish_reel, verify_posted)
-from instagram_report.reels import render_reel  # noqa: E402
 from instagram_report.validate import (  # noqa: E402
     ValidationError, validate, validate_reel)
 
@@ -149,6 +148,17 @@ def _run_one_set(date_str: str, basis: str, dry_run: bool, post: bool,
     if reel:
         reel_dir = REELS_DIR / date_str / f"variant-{variant}" / basis
         try:
+            # The reel renderer (instagram_report/reels.py) is optional and
+            # was never committed to this repository — import it lazily so
+            # card generation (the CI workflow) works without it, and fail
+            # the reel step with a clear message when --reel is requested.
+            try:
+                from instagram_report.reels import render_reel
+            except ImportError as exc:
+                raise RuntimeError(
+                    "릴스 렌더러(instagram_report/reels.py)가 저장소에 없어 "
+                    "--reel 을 사용할 수 없습니다. 카드만 생성하려면 --reel 없이 실행하세요."
+                ) from exc
             video_path, cover_path, slide_lines, meta = render_reel(data, reel_dir)
             reel_checks = validate_reel(data, slide_lines, caption, basis=basis)
         except (RuntimeError, ValidationError) as exc:

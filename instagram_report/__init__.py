@@ -51,11 +51,12 @@ HASHTAGS = [
 ]
 
 # Per-set hashtags — strictly one market per set (no cross-market tags).
+# Report-style sets approved 2026-12-11 and actually posted.
 KR_HASHTAGS = [
-    "#주식", "#증시", "#코스피", "#코스닥", "#한국주식",
-    "#투자정보", "#데일리리포트", "#stocksum",
+    "#오늘의국장", "#국장", "#코스피", "#코스닥", "#주식",
+    "#주식시황", "#장마감시황", "#주도주", "#특징주",
 ]
 US_HASHTAGS = [
-    "#주식", "#증시", "#미국주식", "#SP500", "#나스닥", "#다우존스",
-    "#투자정보", "#데일리리포트", "#stocksum",
+    "#오늘의미장", "#미장", "#나스닥", "#주식",
+    "#주식시황", "#장마감시황", "#주도주", "#특징주",
 ]
