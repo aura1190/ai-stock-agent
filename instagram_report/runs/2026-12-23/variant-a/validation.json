@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-23",
+  "dry_run": true,
+  "variant": "a",
+  "reel": false,
+  "sets": {
+    "kr": {
+      "status": "VALIDATED",
+      "set_label": "한국 기준",
+      "cards": [
+        "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-23/variant-a/kr/card1-2026-12-23.jpg",
+        "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-23/variant-a/kr/card2-2026-12-23.jpg",
+        "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-23/variant-a/kr/card3-2026-12-23.jpg"
+      ],
+      "reel": null,
+      "reel_video": null,
+      "data_basis": {
+        "basis_set": "kr",
+        "set_label": "한국 기준",
+        "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+        "indices": {
+          "KOSPI": "2026-12-23",
+          "KOSDAQ": "2026-12-23"
+        },
+        "macro": {
+          "USD/KRW": "2026-12-23"
+        },
+        "watchlist": {
+          "005930": "2026-12-23",
+          "005380": "2026-12-23",
+          "035420": "2026-12-23",
+          "000660": "2026-12-23",
+          "028300": "2026-12-23"
+        }
+      },
+      "error": null
+    },
+    "us": {
+      "status": "VALIDATED",
+      "set_label": "미국 기준",
+      "cards": [
+        "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-23/variant-a/us/card1-2026-12-23.jpg",
+        "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-23/variant-a/us/card2-2026-12-23.jpg",
+        "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-23/variant-a/us/card3-2026-12-23.jpg"
+      ],
+      "reel": null,
+      "reel_video": null,
+      "data_basis": {
+        "basis_set": "us",
+        "set_label": "미국 기준",
+        "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+        "indices": {
+          "S&P 500": "2026-12-23",
+          "NASDAQ": "2026-12-23",
+          "Dow Jones": "2026-12-23"
+        },
+        "macro": {
+          "VIX": "2026-12-23",
+          "US 10Y Treasury Yield": "2026-12-23"
+        },
+        "watchlist": {
+          "NVDA": "2026-12-23",
+          "AMD": "2026-12-23",
+          "JNJ": "2026-12-23",
+          "META": "2026-12-23",
+          "TSLA": "2026-12-23"
+        }
+      },
+      "error": null
+    }
+  }
+}
