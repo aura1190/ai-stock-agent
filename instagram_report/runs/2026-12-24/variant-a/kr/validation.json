@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-24",
+  "basis_set": "kr",
+  "set_label": "한국 기준",
+  "variant": "a",
+  "status": "VALIDATED",
+  "dry_run": true,
+  "content_hash": "57865e73ee1d0e37ee393b816e19ea6e81d3e83da5e18ad2401403afdca42050",
+  "checks": [
+    "카드 1 제목 '오늘의 시장요약', 세트 라벨 없음 확인",
+    "시장 분리 확인 (한국 시장 내용만 포함, 타 시장 언급 없음)",
+    "변형 A: RSI/MACD 쉬운 설명 문구 확인",
+    "관심 종목 5선 확인",
+    "카드 2: 지수 옆 1일 수치 없음 (5일 바·20일 바 모두 숫자 있음)",
+    "수치 대조 통과 (23개 값)",
+    "매수·매도 추천 / 수익 보장 문구 없음",
+    "캡션 345자, 보고서식 제목·날짜·해시태그 확인",
+    "지수 기준일 대조 통과 (한국 종가)",
+    "검증 완료"
+  ],
+  "account": "stock.sum",
+  "account_id": "17841421771447525",
+  "cards": [
+    "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-24/variant-a/kr/card1-2026-12-24.jpg",
+    "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-24/variant-a/kr/card2-2026-12-24.jpg",
+    "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-24/variant-a/kr/card3-2026-12-24.jpg"
+  ],
+  "caption": "📝 오늘의 국장 요약 | 26.12.24 (목)\n📈 코스피 5,248.66(+0.48%), 📉 코스닥 736.07(-0.60%)\n🔻🔺 양 지수 혼조\n⭐ 관심 종목 5선\n📉 에코프로 68,100원(-3.81%)\n📈 현대차 326,000원(+2.84%)\n📉 LG에너지솔루션 338,000원(-3.43%)\n📉 에코프로비엠 94,300원(-2.08%)\n📉 HLB 28,200원(-1.40%)\n📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습\n💬 오늘 가장 눈에 띈 종목은 무엇인가요?\n🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요\n\n#오늘의국장 #국장 #코스피 #코스닥 #주식 #주식시황 #장마감시황 #주도주 #특징주",
+  "collected_at_utc": "2026-12-25T14:57:25.167124+00:00",
+  "data_basis": {
+    "basis_set": "kr",
+    "set_label": "한국 기준",
+    "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+    "indices": {
+      "KOSPI": "2026-12-24",
+      "KOSDAQ": "2026-12-24"
+    },
+    "macro": {
+      "USD/KRW": "2026-12-24"
+    },
+    "watchlist": {
+      "086520": "2026-12-24",
+      "005380": "2026-12-24",
+      "373220": "2026-12-24",
+      "247540": "2026-12-24",
+      "028300": "2026-12-24"
+    }
+  }
+}

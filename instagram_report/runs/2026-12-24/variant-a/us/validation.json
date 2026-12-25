@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-24",
+  "basis_set": "us",
+  "set_label": "미국 기준",
+  "variant": "a",
+  "status": "VALIDATED",
+  "dry_run": true,
+  "content_hash": "fbf3642500ca85a0594e46a4d9cc3877b0891162d14a408dd117b02bb986bf27",
+  "checks": [
+    "카드 1 제목 '오늘의 시장요약', 세트 라벨 없음 확인",
+    "시장 분리 확인 (미국 시장 내용만 포함, 타 시장 언급 없음)",
+    "변형 A: RSI/MACD 쉬운 설명 문구 확인",
+    "관심 종목 5선 확인",
+    "카드 2: 지수 옆 1일 수치 없음 (5일 바·20일 바 모두 숫자 있음)",
+    "수치 대조 통과 (28개 값)",
+    "매수·매도 추천 / 수익 보장 문구 없음",
+    "캡션 378자, 보고서식 제목·날짜·해시태그 확인",
+    "지수 기준일 대조 통과 (어제 미국 종가)",
+    "검증 완료"
+  ],
+  "account": "stock.sum",
+  "account_id": "17841421771447525",
+  "cards": [
+    "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-24/variant-a/us/card1-2026-12-24.jpg",
+    "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-24/variant-a/us/card2-2026-12-24.jpg",
+    "/home/runner/work/ai-stock-agent/ai-stock-agent/instagram_report/cards/2026-12-24/variant-a/us/card3-2026-12-24.jpg"
+  ],
+  "caption": "📝 오늘의 미장 요약 | 26.12.24 (목)\n📈 S&P 500 7,430.93(+0.71%), 📈 나스닥 25,187.15(+0.63%), 📈 다우 50,539.15(+0.86%)\n🔺 3대 지수 일제히 상승\n⭐ 관심 종목 5선\n📈 Meta $736.89(+0.91%)\n📈 Alphabet $292.91(+1.21%)\n📉 AMD $481.10(-1.34%)\n📈 Microsoft $466.63(+1.40%)\n📈 Apple $345.67(+0.95%)\n📌 다음 체크: 다음 거래일 개장 전 오늘 흐름 복습\n💬 오늘 가장 눈에 띈 종목은 무엇인가요?\n🔖 저장해 두면 내일 장 전에 다시 볼 수 있어요\n\n#오늘의미장 #미장 #나스닥 #주식 #주식시황 #장마감시황 #주도주 #특징주",
+  "collected_at_utc": "2026-12-25T14:57:42.185706+00:00",
+  "data_basis": {
+    "basis_set": "us",
+    "set_label": "미국 기준",
+    "basis": "어제 미국 종가 기준 — 보고일 이전 마지막 미국 장 종가(16:00 EST), 미국 시장만",
+    "indices": {
+      "S&P 500": "2026-12-24",
+      "NASDAQ": "2026-12-24",
+      "Dow Jones": "2026-12-24"
+    },
+    "macro": {
+      "VIX": "2026-12-24",
+      "US 10Y Treasury Yield": "2026-12-24"
+    },
+    "watchlist": {
+      "META": "2026-12-24",
+      "GOOGL": "2026-12-24",
+      "AMD": "2026-12-24",
+      "MSFT": "2026-12-24",
+      "AAPL": "2026-12-24"
+    }
+  }
+}
