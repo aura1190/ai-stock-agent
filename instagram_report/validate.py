@@ -179,6 +179,15 @@ def validate(data: dict, rendered_lines: list[list[str]], caption: str,
     checks.append(f"시장 분리 확인 ({'한국' if basis == 'kr' else '미국'} 시장 내용만 포함, "
                   f"타 시장 언급 없음)")
 
+    # 0e. The watchlist is exactly 5 stocks per set (rule-based top 5).
+    # Checked BEFORE the variant-A RSI/MACD wording check so that a failed
+    # Korean collection (0 stocks) fails with the clear watchlist message
+    # instead of the misleading "RSI 쉬운 설명 문구가 없습니다" error.
+    if len(data.get("watchlist") or []) != 5:
+        raise ValidationError(
+            f"관심 종목이 {len(data.get('watchlist') or [])}개 — 5개여야 합니다")
+    checks.append("관심 종목 5선 확인")
+
     # 0c. Variant rules for RSI / MACD content.
     if variant == "b":
         for s in ("RSI", "MACD", "히스토그램", "모멘텀",
@@ -195,12 +204,6 @@ def validate(data: dict, rendered_lines: list[list[str]], caption: str,
         if "단기 흐름" not in joined:
             raise ValidationError("변형 A 카드에 MACD 쉬운 설명 문구가 없습니다")
         checks.append("변형 A: RSI/MACD 쉬운 설명 문구 확인")
-
-    # 0e. The watchlist is exactly 5 stocks per set (rule-based top 5).
-    if len(data.get("watchlist") or []) != 5:
-        raise ValidationError(
-            f"관심 종목이 {len(data.get('watchlist') or [])}개 — 5개여야 합니다")
-    checks.append("관심 종목 5선 확인")
 
     # 0g. Card 2 (both sets) shows no 1-day figures next to the
     # indices: no 1-day bar row, and the 5-day bar carries its number

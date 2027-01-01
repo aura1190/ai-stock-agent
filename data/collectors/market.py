@@ -17,9 +17,38 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from config.settings import MAX_RETRIES, RETRY_BACKOFF_SECONDS, YF_RATE_LIMIT_DELAY
+from config.settings import (KR_STOCKS, MAX_RETRIES, RETRY_BACKOFF_SECONDS,
+                             YF_RATE_LIMIT_DELAY)
 
 logger = logging.getLogger(__name__)
+
+# Verified Yahoo Finance symbols for the Korean universe
+# (KOSPI -> .KS, KOSDAQ -> .KQ). Yahoo returns 404 for the wrong suffix,
+# so the stock's own market suffix must be tried first.
+_KR_YAHOO_MAP = {code: yahoo for code, _name, _market, _fdr, yahoo in KR_STOCKS}
+# FDR index codes used by the KR report -> Yahoo Finance index symbols.
+_KR_INDEX_YAHOO = {"KS11": "^KS11", "KQ11": "^KQ11"}
+
+
+def _kr_yahoo_candidates(code: str) -> list[str]:
+    """Yahoo Finance symbol candidates for a Korean code, best first.
+
+    - Known KR_STOCKS codes use their verified symbol first (.KQ for
+      KOSDAQ, .KS for KOSPI) with the alternate suffix as a fallback.
+    - FDR index codes KS11/KQ11 map to Yahoo's ^KS11/^KQ11.
+    - Unknown 6-digit codes try .KS then .KQ.
+    - Anything else (US/global symbols) is returned unchanged.
+    """
+    c = str(code).strip().upper()
+    if c in _KR_INDEX_YAHOO:
+        return [_KR_INDEX_YAHOO[c]]
+    if not c.isdigit():
+        return [c]
+    mapped = _KR_YAHOO_MAP.get(c)
+    if mapped:
+        alt_suffix = ".KQ" if mapped.endswith(".KS") else ".KS"
+        return [mapped, mapped[:-3] + alt_suffix]
+    return [f"{c}.KS", f"{c}.KQ"]
 
 
 def _now_utc() -> str:
@@ -43,6 +72,10 @@ def _normalise(df: pd.DataFrame) -> pd.DataFrame:
     if df is None or df.empty:
         return pd.DataFrame()
     df = df.copy()
+    if isinstance(df.columns, pd.MultiIndex):
+        # yfinance 1.x returns (price field, ticker) MultiIndex columns
+        # even for a single-ticker download — keep the price field level.
+        df.columns = [str(c[0]) for c in df.columns]
     df.columns = [str(c).strip().title() for c in df.columns]
     rename = {"Adj Close": "Adjclose", "Adj_Close": "Adjclose"}
     df = df.rename(columns=rename)
@@ -54,30 +87,51 @@ def _normalise(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def fetch_kr_history(code: str, start: str) -> dict:
-    """Korean stock history via FinanceDataReader (primary) / yfinance (fallback)."""
+    """Korean stock history via FinanceDataReader (primary) / yfinance (fallback).
+
+    FDR is tried with the plain code (KRX/Naver default), then with the
+    explicit Naver source (``NAVER:<code>``). Only when both return
+    nothing does the yfinance fallback run, trying the stock's own market
+    suffix first (.KQ for KOSDAQ, .KS for KOSPI) and the other suffix as
+    a second chance.
+    """
     collected_at = _now_utc()
     try:
         import FinanceDataReader as fdr
-
-        df = _retry(lambda: fdr.DataReader(code, start), f"FDR {code}")
-        df = _normalise(df)
-        if not df.empty:
-            return _ok(df, "FinanceDataReader", collected_at, "KRW", "close")
     except Exception as exc:  # noqa: BLE001
-        logger.warning("FDR %s failed: %s", code, exc)
+        fdr = None
+        logger.warning("FDR import failed for %s: %s", code, exc)
+    if fdr is not None:
+        for fdr_symbol in (code, f"NAVER:{code}"):
+            try:
+                df = _retry(lambda s=fdr_symbol: fdr.DataReader(s, start),
+                            f"FDR {fdr_symbol}")
+                df = _normalise(df)
+                if not df.empty:
+                    return _ok(df, "FinanceDataReader", collected_at, "KRW", "close")
+                logger.warning("FDR %s returned no rows for %s", fdr_symbol, code)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("FDR %s failed: %s", fdr_symbol, exc)
     try:
         import yfinance as yf
-
-        time.sleep(YF_RATE_LIMIT_DELAY)
-        df = _retry(
-            lambda: yf.download(f"{code}.KS", start=start, progress=False, auto_adjust=False),
-            f"yfinance {code}.KS",
-        )
-        df = _normalise(df)
-        if not df.empty:
-            return _ok(df, "yfinance", collected_at, "KRW", "close")
     except Exception as exc:  # noqa: BLE001
-        logger.warning("yfinance %s.KS failed: %s", code, exc)
+        logger.warning("yfinance import failed for %s: %s", code, exc)
+        return _fail(code, collected_at, "FinanceDataReader+yfinance",
+                     error=str(exc)[:300])
+    for yahoo_symbol in _kr_yahoo_candidates(code):
+        try:
+            time.sleep(YF_RATE_LIMIT_DELAY)
+            df = _retry(
+                lambda s=yahoo_symbol: yf.download(s, start=start, progress=False,
+                                                   auto_adjust=False),
+                f"yfinance {yahoo_symbol}",
+            )
+            df = _normalise(df)
+            if not df.empty:
+                return _ok(df, "yfinance", collected_at, "KRW", "close")
+            logger.warning("yfinance %s returned no rows for %s", yahoo_symbol, code)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("yfinance %s failed: %s", yahoo_symbol, exc)
     return _fail(code, collected_at, "FinanceDataReader+yfinance")
 
 
@@ -120,15 +174,31 @@ def fetch_quote(symbol: str, market: str) -> dict:
     collected_at = _now_utc()
     # Korean tickers are 6-digit codes; everything else is a US/global symbol.
     # (Callers pass either "KR"/"US" or an exchange name such as "NASDAQ".)
-    yahoo_symbol = f"{symbol}.KS" if symbol.isdigit() else symbol
+    # 6-digit KR codes try their own market's Yahoo suffix first (.KQ for
+    # KOSDAQ, .KS for KOSPI), with the other suffix only as a fallback.
+    candidates = _kr_yahoo_candidates(symbol) if symbol.isdigit() else [symbol]
     try:
         import yfinance as yf
 
-        time.sleep(YF_RATE_LIMIT_DELAY)
-        info = _retry(lambda: yf.Ticker(yahoo_symbol).info, f"yfinance info {yahoo_symbol}")
+        info = None
+        last_exc = None
+        for yahoo_symbol in candidates:
+            time.sleep(YF_RATE_LIMIT_DELAY)
+            try:
+                info = _retry(lambda s=yahoo_symbol: yf.Ticker(s).info,
+                              f"yfinance info {yahoo_symbol}")
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                logger.warning("yfinance info %s failed: %s", yahoo_symbol, exc)
+                info = None
+                continue
+            if info:
+                break
+            logger.warning("yfinance info %s returned no data", yahoo_symbol)
         if not info:
             return _dart_only_quote(symbol, collected_at) or \
-                _fail(symbol, collected_at, "yfinance")
+                _fail(symbol, collected_at, "yfinance",
+                      error=str(last_exc)[:300] if last_exc else "empty result")
         quote = {
             "symbol": symbol,
             "success": True,
