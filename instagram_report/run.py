@@ -35,6 +35,16 @@ recorded in posted_log.json with kind="reel" so a posted carousel
 never blocks its reel (and vice versa).
 --data reuses one collected snapshot JSON (single-set runs only);
 --data-kr / --data-us reuse one snapshot per set with --set all.
+
+Korean market holidays: when the KR set is requested (--set kr or
+--set all) and KOSPI's last close (as_of) is 1..10 calendar days before
+the report date (e.g. report date 2026-12-31, KOSPI last close
+2026-12-30), the report date is treated as a Korean market holiday and
+the KR set is skipped gracefully (status SKIPPED_HOLIDAY, no cards /
+caption / post, exit code 0) while the US set still runs normally.
+A missing KOSPI as_of or a gap of more than 10 days stays a hard data
+error (FAILED), never a silent skip. Direct validate() calls keep the
+strict KR rule (as_of == report date).
 """
 from __future__ import annotations
 
@@ -68,9 +78,51 @@ CARDS_DIR = BASE / "cards"
 RUNS_DIR = BASE / "runs"
 REELS_DIR = BASE / "reels"
 
+# A Korean market holiday/weekend gap between the report date and KOSPI's
+# last close is at most this many calendar days (the longest Korean
+# holiday stretch, e.g. Chuseok/Seollal + weekends, stays under 10).
+# Anything older is a real stale-data failure, never a holiday skip.
+KR_HOLIDAY_SKIP_MAX_DAYS = 10
+
 
 def _load_snapshot(path: str) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def kr_holiday_check(data: dict, report_date: str) -> tuple[str, str]:
+    """Classify the KR set against the Korean market calendar.
+
+    Uses the collected KOSPI index reference date (``as_of``) — the last
+    completed Korean trading day on or before the report date. Returns
+    ``(state, detail)``:
+
+    - ``("holiday", as_of)``: the report date appears to be a Korean
+      market holiday/weekend — KOSPI last closed 1..10 calendar days
+      before the report date. Caller skips the KR set gracefully.
+    - ``("ok", as_of)``: KOSPI closed on the report date (normal day).
+      Caller proceeds with rendering and validation as usual.
+    - ``("stale", detail)``: KOSPI's reference date is missing/unusable
+      or the gap is outside the holiday range (a different day, a
+      future date, or more than 10 days old). Real data error — caller
+      fails loudly instead of skipping.
+    """
+    report = date.fromisoformat(report_date)
+    kospi = (data.get("indices") or {}).get("KOSPI") or {}
+    as_of_str = kospi.get("as_of") if kospi.get("success") else None
+    if not as_of_str:
+        return "stale", "KOSPI 기준일(as_of)이 없어 휴장일 여부를 판단할 수 없음"
+    try:
+        as_of = date.fromisoformat(str(as_of_str))
+    except ValueError:
+        return "stale", f"KOSPI 기준일 형식 오류: {as_of_str!r}"
+    gap = (report - as_of).days
+    if gap == 0:
+        return "ok", str(as_of_str)
+    if 0 < gap <= KR_HOLIDAY_SKIP_MAX_DAYS:
+        return "holiday", str(as_of_str)
+    return "stale", (
+        f"KOSPI 최근 종가 {as_of_str} — 보고일 {report_date}와 {gap}일 차이"
+        f"(휴장일 건너뛰기 범위 {KR_HOLIDAY_SKIP_MAX_DAYS}일 초과 또는 보고일 이후)")
 
 
 def _run_one_set(date_str: str, basis: str, dry_run: bool, post: bool,
@@ -111,6 +163,39 @@ def _run_one_set(date_str: str, basis: str, dry_run: bool, post: bool,
                 json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
             logger.error("US set not ready: %s", exc)
             return log
+
+    # Korean market holiday (weekend / KRX closed): skip the KR set
+    # gracefully instead of failing validation on yesterday's close.
+    # Missing/unusable KOSPI as_of or a gap > KR_HOLIDAY_SKIP_MAX_DAYS
+    # stays a hard data failure (fails loudly, exit code 2).
+    if basis == "kr":
+        state, detail = kr_holiday_check(data, date_str)
+        if state == "holiday":
+            message = (f"휴장일로 건너뜀 (보고일 {date_str}, "
+                       f"KOSPI 최근 종가 {detail})")
+            log = {"date": date_str, "basis_set": basis, "set_label": label,
+                   "variant": variant, "status": "SKIPPED_HOLIDAY",
+                   "reason": "korean_market_holiday",
+                   "kospi_last_close": detail, "message": message,
+                   "dry_run": dry_run,
+                   "collected_at_utc": data.get("collected_at_utc"),
+                   "data_basis": data.get("data_basis")}
+            (runs_dir / "validation.json").write_text(
+                json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
+            logger.info("[%s] %s", label, message)
+            return log
+        if state == "stale":
+            error = f"{detail} — 한국 휴장일 여부로 건너뛸 수 없는 데이터 오류"
+            log = {"date": date_str, "basis_set": basis, "set_label": label,
+                   "variant": variant, "status": "FAILED", "error": error,
+                   "collected_at_utc": data.get("collected_at_utc"),
+                   "data_basis": data.get("data_basis")}
+            (runs_dir / "validation.json").write_text(
+                json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
+            logger.error("VALIDATION FAILED [%s]: %s — post aborted", label, error)
+            return log
+
+    if not data_path:
         save_snapshot(data, runs_dir)
 
     paths, rendered = render_all(data, out_dir, variant=variant)
@@ -298,14 +383,17 @@ def main() -> int:
                             "reel": (logs[b].get("reel") or {}).get("status"),
                             "reel_video": (logs[b].get("reel") or {}).get("video"),
                             "data_basis": logs[b].get("data_basis"),
+                            "message": logs[b].get("message"),
                             "error": logs[b].get("error")}
                         for b in bases}}
     (runs_dir / "validation.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     failed = [b for b in bases
-              if logs[b]["status"] not in ("VALIDATED", "POSTED", "DUPLICATE")
-              or (args.reel and (logs[b].get("reel") or {}).get("status")
+              if logs[b]["status"] not in ("VALIDATED", "POSTED", "DUPLICATE",
+                                           "SKIPPED_HOLIDAY")
+              or (args.reel and logs[b]["status"] != "SKIPPED_HOLIDAY"
+                  and (logs[b].get("reel") or {}).get("status")
                   not in ("VALIDATED", "POSTED", "DUPLICATE"))]
     for basis in bases:
         log = logs[basis]
@@ -313,9 +401,11 @@ def main() -> int:
             print(f"{log['status']} [{SET_LABELS[basis]}] — cards: "
                   f"{CARDS_DIR / args.date / f'variant-{args.variant}' / basis}  "
                   f"hash: {(log.get('content_hash') or '')[:12]}")
+        elif log["status"] == "SKIPPED_HOLIDAY":
+            print(f"SKIPPED_HOLIDAY [{SET_LABELS[basis]}]: {log.get('message')}")
         else:
             print(f"{log['status']} [{SET_LABELS[basis]}]: {log.get('error')}")
-        if args.reel:
+        if args.reel and log["status"] != "SKIPPED_HOLIDAY":
             rlog = log.get("reel") or {}
             print(f"REEL {rlog.get('status')} [{SET_LABELS[basis]}] — "
                   f"{rlog.get('video') or rlog.get('error') or ''}")
