@@ -1,0 +1,31 @@
+{
+  "date": "2027-01-01",
+  "basis_set": "kr",
+  "set_label": "한국 기준",
+  "variant": "a",
+  "status": "SKIPPED_HOLIDAY",
+  "reason": "korean_market_holiday",
+  "kospi_last_close": "2026-12-30",
+  "message": "휴장일로 건너뜀 (보고일 2027-01-01, KOSPI 최근 종가 2026-12-30)",
+  "dry_run": true,
+  "collected_at_utc": "2027-01-02T14:42:04.006940+00:00",
+  "data_basis": {
+    "basis_set": "kr",
+    "set_label": "한국 기준",
+    "basis": "한국 종가 기준 — 보고일 한국 장 종가(15:30 KST), 한국 시장만",
+    "indices": {
+      "KOSPI": "2026-12-30",
+      "KOSDAQ": "2026-12-30"
+    },
+    "macro": {
+      "USD/KRW": "2027-01-01"
+    },
+    "watchlist": {
+      "247540": "2026-12-30",
+      "086520": "2026-12-30",
+      "373220": "2026-12-30",
+      "051910": "2026-12-30",
+      "000660": "2026-12-30"
+    }
+  }
+}
